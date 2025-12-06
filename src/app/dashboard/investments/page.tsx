@@ -187,6 +187,7 @@ export default function InvestmentsPage() {
   const equityInvestments = investments.filter(inv => inv.type === 'Equity' || inv.type === 'ESOP/RSU');
   const mfInvestments = investments.filter(inv => inv.type === 'Mutual Fund');
   const fixedIncomeInvestments = investments.filter(inv => ['PF', 'PPF', 'Bonds', 'EPF', 'Fixed Deposit'].includes(inv.type));
+  const realEstateInvestments = investments.filter(inv => inv.type === 'Land' || inv.type === 'Real Estate');
 
   const totalInvestment = investments.reduce((acc, inv) => acc + inv.purchasePrice * inv.quantity, 0);
   const totalCurrentValue = investments.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
@@ -255,6 +256,7 @@ export default function InvestmentsPage() {
         {equityInvestments.length > 0 && <InvestmentTable title="Equity & Stocks" data={equityInvestments} onDelete={handleDeleteInvestment} />}
         {mfInvestments.length > 0 && <InvestmentTable title="Mutual Funds" data={mfInvestments} onDelete={handleDeleteInvestment} />}
         {fixedIncomeInvestments.length > 0 && <InvestmentTable title="Fixed Income & Other" data={fixedIncomeInvestments} onDelete={handleDeleteInvestment} />}
+        {realEstateInvestments.length > 0 && <InvestmentTable title="Real Estate" data={realEstateInvestments} onDelete={handleDeleteInvestment} />}
       </div>
 
     </div>

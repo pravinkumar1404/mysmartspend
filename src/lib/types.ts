@@ -26,7 +26,7 @@ export type Goal = {
 export type Investment = {
   id: string;
   name: string;
-  type: 'Equity' | 'Mutual Fund' | 'PF' | 'PPF' | 'Bonds' | 'EPF' | 'ESOP/RSU' | 'Fixed Deposit';
+  type: 'Equity' | 'Mutual Fund' | 'PF' | 'PPF' | 'Bonds' | 'EPF' | 'ESOP/RSU' | 'Fixed Deposit' | 'Land' | 'Real Estate';
   quantity: number;
   purchasePrice: number;
   currentPrice: number;

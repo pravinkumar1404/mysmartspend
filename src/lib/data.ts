@@ -53,6 +53,8 @@ export const investments: Investment[] = [
   { id: 'inv8', name: 'ICICI Bank FD', type: 'Fixed Deposit', quantity: 1, purchasePrice: 100000, currentPrice: 107500 },
   { id: 'inv9', name: 'Company ESOPs', type: 'ESOP/RSU', quantity: 200, purchasePrice: 150, currentPrice: 450 },
   { id: 'inv10', name: '7.75% GOI Savings Bond', type: 'Bonds', quantity: 5, purchasePrice: 10000, currentPrice: 10250 },
+  { id: 'inv11', name: 'Commercial Plot in Gurgaon', type: 'Land', quantity: 1, purchasePrice: 7500000, currentPrice: 9000000 },
+  { id: 'inv12', name: '2BHK Apartment in Bangalore', type: 'Real Estate', quantity: 1, purchasePrice: 12000000, currentPrice: 13500000 },
 ];
 
 export const loans: Loan[] = [
