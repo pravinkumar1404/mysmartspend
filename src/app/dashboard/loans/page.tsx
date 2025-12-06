@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { loans as initialLoans } from '@/lib/data';
 import { Loan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark } from 'lucide-react';
+import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { getLoanAdvice } from '@/ai/flows/loan-advisor-flow';
@@ -39,6 +39,13 @@ const formatCurrency = (value: number) => {
       currency: 'INR',
       maximumFractionDigits: 0,
     }).format(value);
+};
+
+const loanTypeIcons = {
+    Home: <Home className="w-5 h-5" />,
+    Car: <Car className="w-5 h-5" />,
+    Personal: <User className="w-5 h-5" />,
+    Education: <Landmark className="w-5 h-5" />,
 };
 
 function LoanCard({ loan }: { loan: Loan }) {
@@ -356,6 +363,14 @@ export default function LoansPage() {
   const totalAmountPaid = loans.reduce((acc, loan) => acc + loan.amountPaid, 0);
   const totalRemaining = totalLoanAmount - totalAmountPaid;
 
+  const groupedLoans = loans.reduce((acc, loan) => {
+    if (!acc[loan.type]) {
+      acc[loan.type] = [];
+    }
+    acc[loan.type].push(loan);
+    return acc;
+  }, {} as Record<Loan['type'], Loan[]>);
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -389,7 +404,7 @@ export default function LoansPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{formatCurrency(totalAmountPaid)}</div>
-                <p className="text-xs text-muted-foreground">You've paid off {((totalAmountPaid/totalLoanAmount) * 100).toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground">{totalLoanAmount > 0 ? ((totalAmountPaid/totalLoanAmount) * 100).toFixed(1) : 0}% paid off</p>
             </CardContent>
         </Card>
         <Card>
@@ -406,9 +421,19 @@ export default function LoansPage() {
       
       <AiLoanAdvisor />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {loans.map((loan) => (
-          <LoanCard key={loan.id} loan={loan} />
+      <div className="space-y-8">
+        {Object.entries(groupedLoans).map(([type, loansOfType]) => (
+            <div key={type}>
+                <h2 className="text-2xl font-headline font-semibold mb-4 flex items-center gap-2">
+                    {loanTypeIcons[type as Loan['type']]}
+                    {type} Loans
+                </h2>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {loansOfType.map((loan) => (
+                        <LoanCard key={loan.id} loan={loan} />
+                    ))}
+                </div>
+            </div>
         ))}
       </div>
 
