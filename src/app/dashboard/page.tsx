@@ -115,9 +115,10 @@ async function FraudAlert() {
 
 export default function DashboardPage() {
   const totalSpending = userFinancialData.transactionHistory
-    .filter((t) => (t.amount > 0))
+    .filter((t) => (t.amount > 0 && t.type === 'debit'))
     .reduce((sum, t) => sum + t.amount, 0);
   const totalIncome = userFinancialData.income;
+  const totalSavingsThisMonth = totalIncome - totalSpending;
 
   const totalInvestmentValue = investments.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
   const totalSavings = initialAccounts.filter(acc => acc.type === 'Savings').reduce((acc, a) => acc + a.balance, 0);
@@ -132,7 +133,7 @@ export default function DashboardPage() {
 
   return (
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Net Worth</CardTitle>
@@ -163,6 +164,18 @@ export default function DashboardPage() {
               <p className="text-xs text-muted-foreground">Loans + Credit Card Dues</p>
             </CardContent>
           </Card>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+           <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">This Month's Income</CardTitle>
+              <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">Rs {totalIncome.toLocaleString('en-IN')}</div>
+              <p className="text-xs text-muted-foreground">Based on your salary input</p>
+            </CardContent>
+          </Card>
            <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">This Month's Spending</CardTitle>
@@ -171,6 +184,18 @@ export default function DashboardPage() {
             <CardContent>
               <div className="text-2xl font-bold">Rs {totalSpending.toLocaleString('en-IN')}</div>
               <p className="text-xs text-muted-foreground">+10.5% from last month</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">This Month's Savings</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className={`text-2xl font-bold ${totalSavingsThisMonth >= 0 ? 'text-green-600' : 'text-destructive'}`}>
+                Rs {totalSavingsThisMonth.toLocaleString('en-IN')}
+              </div>
+              <p className="text-xs text-muted-foreground">Income minus spending</p>
             </CardContent>
           </Card>
         </div>
@@ -188,7 +213,7 @@ export default function DashboardPage() {
               <div className="grid gap-2">
                 <CardTitle>Recent Transactions</CardTitle>
                 <CardDescription>
-                  You have made 12 transactions this month.
+                  You have made {transactions.length} transactions this month.
                 </CardDescription>
               </div>
               <Button asChild size="sm" className="ml-auto gap-1">

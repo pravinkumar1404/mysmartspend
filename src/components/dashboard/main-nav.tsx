@@ -21,11 +21,13 @@ import {
   HandCoins,
   Scale,
   PiggyBank,
+  CircleDollarSign,
+  TrendingUp,
 } from "lucide-react"
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/transactions", label: "Transactions", icon: Landmark, badge: "12" },
+  { href: "/dashboard/transactions", label: "Transactions", icon: Landmark },
   { href: "/dashboard/expenses", label: "Expenses", icon: IndianRupee },
   { href: "/dashboard/accounts", label: "Accounts", icon: CreditCard },
   { href: "/dashboard/loans", label: "Loans", icon: HandCoins },
