@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import {
   Card,
   CardContent,
@@ -40,6 +41,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 
 const initialFutureExpenses = [
   { id: 'fe1', name: 'Rent', amount: 25000, dueDate: '2024-08-01' },
@@ -165,6 +167,7 @@ export default function ExpensesPage() {
 
   const handlePredictSpending = async () => {
     setIsLoading(true);
+    setPrediction(null);
     try {
       const result = await predictFutureSpending({
         transactionHistory: JSON.stringify(userFinancialData.transactionHistory),
@@ -188,6 +191,14 @@ export default function ExpensesPage() {
 
   const totalProjected = currentMonthExpenses + upcomingMonthExpenses;
   const isOverLimit = totalProjected > spendingLimit;
+  
+  const chartConfig = {
+    amount: {
+      label: 'Amount',
+      color: 'hsl(var(--primary))',
+    },
+  };
+
 
   return (
     <div className="space-y-8">
@@ -300,19 +311,34 @@ export default function ExpensesPage() {
         <CardHeader>
           <CardTitle>AI Spending Forecast</CardTitle>
           <CardDescription>
-            Get an AI-powered prediction of your discretionary spending for the next 30 days based on your history.
+            An AI-powered prediction of your discretionary spending for the next 30 days.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="h-[350px] w-full">
           {isLoading ? (
-            <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="flex h-full items-center justify-center gap-2 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
               <span>Analyzing your spending patterns...</span>
             </div>
-          ) : prediction ? (
-            <p className="text-primary font-medium">{prediction.predictedSpending}</p>
+          ) : prediction && prediction.predictedSpending.length > 0 ? (
+             <ChartContainer config={chartConfig} className="h-full w-full">
+              <BarChart accessibilityLayer data={prediction.predictedSpending}>
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="category"
+                  tickLine={false}
+                  tickMargin={10}
+                  axisLine={false}
+                />
+                <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => formatCurrency(value as number)} />
+                <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" formatter={(value) => formatCurrency(value as number)} />} />
+                <Bar dataKey="amount" fill="var(--color-amount)" radius={8} />
+              </BarChart>
+            </ChartContainer>
           ) : (
-            <p className="text-muted-foreground">Click the button to generate your forecast.</p>
+             <div className="flex h-full items-center justify-center">
+                <p className="text-muted-foreground">Click the button to generate your forecast.</p>
+            </div>
           )}
         </CardContent>
         <CardFooter>

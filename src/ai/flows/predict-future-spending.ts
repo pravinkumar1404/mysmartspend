@@ -17,11 +17,17 @@ const PredictFutureSpendingInputSchema = z.object({
 
 export type PredictFutureSpendingInput = z.infer<typeof PredictFutureSpendingInputSchema>;
 
+const PredictedCategorySpendingSchema = z.object({
+    category: z.string().describe("The spending category (e.g., 'Food', 'Shopping')."),
+    amount: z.number().describe('The predicted spending amount in INR for that category.'),
+});
+
 const PredictFutureSpendingOutputSchema = z.object({
   predictedSpending: z
-    .string()
-    .describe('A summary of predicted spending for the next 30 days.'),
+    .array(PredictedCategorySpendingSchema)
+    .describe('An array of predicted spending for the next 30 days, broken down by category.'),
 });
+
 
 export type PredictFutureSpendingOutput = z.infer<typeof PredictFutureSpendingOutputSchema>;
 
@@ -35,9 +41,13 @@ const prompt = ai.definePrompt({
   name: 'predictFutureSpendingPrompt',
   input: {schema: PredictFutureSpendingInputSchema},
   output: {schema: PredictFutureSpendingOutputSchema},
-  prompt: `You are a personal finance advisor. Analyze the user's historical transaction data and provide a summary of predicted spending for the next 30 days.
+  prompt: `You are a personal finance advisor. Analyze the user's historical transaction data and predict their discretionary spending for the next 30 days, broken down by category.
 
-Transaction History: {{{transactionHistory}}}`,
+Consider the user's spending patterns and predict a likely amount for major categories like 'Food', 'Shopping', 'Transport', and 'Entertainment'.
+
+Transaction History: {{{transactionHistory}}}
+
+Output a JSON object with a 'predictedSpending' array, where each item has a 'category' and a predicted 'amount'.`,
 });
 
 const predictFutureSpendingFlow = ai.defineFlow(
