@@ -1,4 +1,3 @@
-
 'use client';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,13 +11,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { goals as initialGoals } from '@/lib/data';
+import { goals as initialGoals, userFinancialData } from '@/lib/data';
 import { Goal } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { PlusCircle, Lightbulb, Target } from 'lucide-react';
 import { format, differenceInMonths } from 'date-fns';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { getSavingsGoalSuggestions, SavingsGoalSuggestionsOutput } from '@/ai/flows/savings-goal-suggestions';
 
 function getProgressColor(value: number) {
     if (value > 90) return 'bg-green-600';
@@ -26,14 +26,37 @@ function getProgressColor(value: number) {
     return 'bg-primary';
 }
 
-// Mock AI Suggestions
-const mockSuggestions = [
-    { text: 'Set up a recurring transfer of ₹5,000 to your savings account each month.' },
-    { text: 'Reduce your "Food" spending by 15% to free up more cash.' },
-    { text: 'Sell items you no longer need online for some extra income.' },
-];
-
 function GoalCard({ goal }: { goal: Goal }) {
+    const [suggestions, setSuggestions] = useState<SavingsGoalSuggestionsOutput['suggestions']>([]);
+    const [loadingSuggestions, setLoadingSuggestions] = useState(true);
+
+    useEffect(() => {
+        async function fetchSuggestions() {
+            try {
+                setLoadingSuggestions(true);
+                const result = await getSavingsGoalSuggestions({
+                    goal: {
+                        name: goal.name,
+                        targetAmount: goal.targetAmount,
+                        savedAmount: goal.savedAmount,
+                        targetDate: goal.targetDate,
+                    },
+                    transactionHistory: JSON.stringify(userFinancialData.transactionHistory),
+                    monthlyIncome: userFinancialData.income,
+                });
+                setSuggestions(result.suggestions);
+            } catch (error) {
+                console.error("Failed to fetch AI suggestions:", error);
+                // Optionally set some error state to show in the UI
+            } finally {
+                setLoadingSuggestions(false);
+            }
+        }
+
+        fetchSuggestions();
+    }, [goal]);
+
+
     const percentage = (goal.savedAmount / goal.targetAmount) * 100;
     const remaining = goal.targetAmount - goal.savedAmount;
     const monthsLeft = differenceInMonths(new Date(goal.targetDate), new Date());
@@ -67,11 +90,17 @@ function GoalCard({ goal }: { goal: Goal }) {
         </CardContent>
         <CardFooter className="flex-col items-start gap-4">
             <h4 className="text-sm font-semibold flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-400" /> AI Suggestions to reach your goal faster:</h4>
-            <div className="space-y-2 text-sm text-muted-foreground">
-                {mockSuggestions.map((suggestion, index) => (
-                    <p key={index}>- {suggestion.text}</p>
-                ))}
-            </div>
+            {loadingSuggestions ? (
+                <div className="space-y-2 text-sm text-muted-foreground w-full">
+                    <p className='animate-pulse'>Generating suggestions...</p>
+                </div>
+            ) : (
+                <div className="space-y-2 text-sm text-muted-foreground">
+                    {suggestions.map((suggestion, index) => (
+                        <p key={index}>- {suggestion.suggestion} (Est. savings: {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(suggestion.estimatedMonthlySavings)})</p>
+                    ))}
+                </div>
+            )}
         </CardFooter>
       </Card>
     );
