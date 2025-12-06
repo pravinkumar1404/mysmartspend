@@ -1,3 +1,4 @@
+'use client';
 
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -8,6 +9,7 @@ import {
   CreditCard,
   IndianRupee,
   Sparkles,
+  TrendingUp,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,10 +28,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { transactions } from '@/lib/data';
-import { userFinancialData } from '@/lib/data';
+import { transactions, userFinancialData, loans, investments } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SpendingChart } from '@/components/dashboard/spending-chart';
+import { initialAccounts } from '@/app/dashboard/accounts/page';
+
 
 async function SpendingPrediction() {
   const prediction = {
@@ -113,9 +116,28 @@ export default function DashboardPage() {
     .reduce((sum, t) => sum + t.amount, 0);
   const totalIncome = userFinancialData.income;
 
+  const totalInvestmentValue = investments.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
+  const totalSavings = initialAccounts.filter(acc => acc.type === 'Savings').reduce((acc, a) => acc + a.balance, 0);
+  
+  const totalLoanLiability = loans.reduce((acc, loan) => acc + (loan.totalAmount - loan.amountPaid), 0);
+  const totalCreditCardLiability = initialAccounts.filter(acc => acc.type === 'Credit').reduce((acc, a) => acc + Math.abs(a.balance), 0);
+  
+  const netWorth = (totalInvestmentValue + totalSavings) - (totalLoanLiability + totalCreditCardLiability);
+
+
   return (
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+          <Card className="lg:col-span-2">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Overall Net Worth</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">Rs {netWorth.toLocaleString('en-IN')}</div>
+              <p className="text-xs text-muted-foreground">Your financial snapshot: Assets - Liabilities</p>
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Income</CardTitle>
@@ -134,26 +156,6 @@ export default function DashboardPage() {
             <CardContent>
               <div className="text-2xl font-bold">Rs {totalSpending.toLocaleString('en-IN')}</div>
               <p className="text-xs text-muted-foreground">+10.5% from last month</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">New Transactions</CardTitle>
-              <CreditCard className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+12</div>
-              <p className="text-xs text-muted-foreground">in the last 24 hours</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Savings Rate</CardTitle>
-              <Activity className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">15%</div>
-              <p className="text-xs text-muted-foreground">+2% from last month</p>
             </CardContent>
           </Card>
         </div>
@@ -199,7 +201,7 @@ export default function DashboardPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        {transaction.type === 'credit' ? '+' : '-'}Rs
+                        {transaction.type === 'credit' ? '+' : '-'}Rs{' '}
                         {transaction.amount.toLocaleString('en-IN')}
                       </TableCell>
                     </TableRow>
