@@ -54,6 +54,11 @@ function LoanCard({ loan, evaluation }: { loan: Loan, evaluation?: EvaluateLoans
   const percentage = (loan.amountPaid / loan.totalAmount) * 100;
   const remaining = loan.totalAmount - loan.amountPaid;
   const yearsRemaining = loan.loanTermYears * (1 - (loan.amountPaid / loan.totalAmount));
+  const monthlyInterestRate = loan.interestRate / 100 / 12;
+  const numberOfPayments = loan.loanTermYears * 12;
+  const monthlyPayment = (loan.totalAmount * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, numberOfPayments)) / (Math.pow(1 + monthlyInterestRate, numberOfPayments) - 1);
+  const totalPayment = monthlyPayment * numberOfPayments;
+  const totalInterest = totalPayment - loan.totalAmount;
 
   const getEvaluationBadge = () => {
     if (!evaluation) return null;
@@ -106,6 +111,10 @@ function LoanCard({ loan, evaluation }: { loan: Loan, evaluation?: EvaluateLoans
          <div className="flex justify-between">
             <div className="text-muted-foreground">Remaining Term</div>
             <div className="font-medium">~{yearsRemaining.toFixed(1)} years</div>
+        </div>
+        <div className="flex justify-between">
+            <div className="text-muted-foreground">Total Interest</div>
+            <div className="font-medium">{formatCurrency(totalInterest)}</div>
         </div>
       </CardContent>
        {evaluation && (
@@ -169,7 +178,7 @@ function AiLoanAdvisor() {
     return (
          <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Card className="cursor-pointer hover:border-primary transition-colors">
+                 <Card className="cursor-pointer hover:border-primary transition-colors">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-primary">
                             <Sparkles className="w-6 h-6" />
