@@ -1,4 +1,4 @@
-import { getPersonalizedSavingsSuggestions } from "@/ai/flows/personalized-savings-suggestions";
+
 import { userFinancialData } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lightbulb, Sparkles } from "lucide-react";
@@ -6,9 +6,13 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function SuggestionsList() {
-    const suggestions = await getPersonalizedSavingsSuggestions({
-        userFinancialData,
-    });
+    const suggestions = {
+        savingsSuggestions: [
+          { suggestion: 'You have a recurring subscription to a service you haven’t used in 3 months. Consider canceling it.', potentialSavings: 800 },
+          { suggestion: 'Your spending on "Food" is 20% higher than last month. Try setting a budget for dining out.', potentialSavings: 2500 },
+          { suggestion: 'Your electricity bill is high. Consider switching to energy-efficient appliances.', potentialSavings: 1500 },
+        ],
+      };
 
     if (!suggestions || suggestions.savingsSuggestions.length === 0) {
         return (

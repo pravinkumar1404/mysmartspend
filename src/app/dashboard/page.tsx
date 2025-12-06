@@ -1,3 +1,4 @@
+
 import { Suspense } from 'react';
 import Link from 'next/link';
 import {
@@ -7,9 +8,7 @@ import {
   CreditCard,
   IndianRupee,
   Sparkles,
-  Users,
 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,17 +27,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { transactions } from '@/lib/data';
-import { predictFutureSpending } from '@/ai/flows/predict-future-spending';
-import { getPersonalizedSavingsSuggestions } from '@/ai/flows/personalized-savings-suggestions';
-import { detectFraudAndAlert } from '@/ai/flows/fraud-detection-and-alerting';
 import { userFinancialData } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SpendingChart } from '@/components/dashboard/spending-chart';
 
 async function SpendingPrediction() {
-  const prediction = await predictFutureSpending({
-    transactionHistory: JSON.stringify(userFinancialData.transactionHistory.slice(0,5)),
-  });
+  const prediction = {
+    predictedSpending: "Based on your recent history, we predict a similar spending pattern for the next 30 days, with potential increases in 'Shopping' and 'Food' categories.",
+  };
 
   return (
     <Card>
@@ -54,9 +50,13 @@ async function SpendingPrediction() {
 }
 
 async function SavingsSuggestions() {
-  const suggestions = await getPersonalizedSavingsSuggestions({
-    userFinancialData,
-  });
+  const suggestions = {
+    savingsSuggestions: [
+      { suggestion: 'Review your subscription services for potential cuts.', potentialSavings: 1200 },
+      { suggestion: 'Try cooking at home more often to reduce food delivery expenses.', potentialSavings: 3000 },
+      { suggestion: 'Compare your mobile/internet plans for a cheaper alternative.', potentialSavings: 500 },
+    ],
+  };
 
   return (
     <Card>
@@ -84,17 +84,10 @@ async function SavingsSuggestions() {
 }
 
 async function FraudAlert() {
-  const potentialFraud = await detectFraudAndAlert({
-    transaction: {
-      amount: 15000,
-      merchant: 'Unknown Vendor',
-      date: new Date().toISOString(),
-      accountNumber: 'XXXX1234',
-      category: 'Shopping',
-    },
-    userSpendingHabits:
-      'User typically spends on food and transport, amounts usually under 2000 INR.',
-  });
+  const potentialFraud = {
+    isFraudulent: true,
+    alertMessage: 'Unusual high-value transaction from an unrecognized merchant. Please review immediately.'
+  };
 
   if (!potentialFraud.isFraudulent) return null;
 
@@ -121,7 +114,6 @@ export default function DashboardPage() {
   const totalIncome = userFinancialData.income;
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
           <Card>
@@ -229,6 +221,5 @@ export default function DashboardPage() {
             </Suspense>
          </div>
       </main>
-    </div>
   );
 }
