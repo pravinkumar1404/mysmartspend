@@ -1,3 +1,4 @@
+'use server';
 import { config } from 'dotenv';
 config();
 
@@ -6,3 +7,4 @@ import '@/ai/flows/personalized-savings-suggestions.ts';
 import '@/ai/flows/predict-future-spending.ts';
 import '@/ai/flows/savings-goal-suggestions.ts';
 import '@/ai/flows/sms-parser-flow.ts';
+import '@/ai/flows/credit-card-optimization.ts';

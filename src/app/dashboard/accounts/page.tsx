@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -6,8 +9,21 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import { PlusCircle } from 'lucide-react';
+import { Loader2, PlusCircle, Sparkles, Lightbulb } from 'lucide-react';
+import { transactions } from '@/lib/data';
+import {
+  optimizeCreditCardUsage,
+  OptimizeCreditCardUsageOutput,
+} from '@/ai/flows/credit-card-optimization';
 
 const accounts = [
   {
@@ -32,6 +48,99 @@ const accounts = [
     balance: -25000,
   },
 ];
+
+function CreditCardAISuggestions({ accountName }: { accountName: string }) {
+  const [suggestions, setSuggestions] = useState<
+    OptimizeCreditCardUsageOutput['suggestions']
+  >([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasGenerated, setHasGenerated] = useState(false);
+
+  const handleGenerateSuggestions = async () => {
+    setIsLoading(true);
+    setHasGenerated(true);
+    try {
+      const cardTransactions = transactions.filter(
+        (t) => t.account === accountName && t.type === 'debit'
+      );
+      const result = await optimizeCreditCardUsage({
+        cardName: accountName,
+        transactions: cardTransactions,
+      });
+      setSuggestions(result.suggestions);
+    } catch (error) {
+      console.error('Failed to get AI suggestions', error);
+      // You could set an error state here
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <Sparkles className="mr-2 h-4 w-4" />
+          Get AI Tips
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>AI Credit Card Tips for {accountName}</DialogTitle>
+          <DialogDescription>
+            Smart suggestions to maximize your benefits and save money.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4">
+          {!hasGenerated && (
+            <div className="text-center">
+              <p className="mb-4 text-muted-foreground">
+                Click below to analyze your spending and get personalized tips.
+              </p>
+              <Button onClick={handleGenerateSuggestions} disabled={isLoading}>
+                {isLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="mr-2 h-4 w-4" />
+                )}
+                Generate Suggestions
+              </Button>
+            </div>
+          )}
+
+          {isLoading && hasGenerated && (
+            <div className="flex items-center justify-center">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <p>Analyzing your transactions...</p>
+            </div>
+          )}
+
+          {!isLoading && hasGenerated && suggestions.length > 0 && (
+            <div className="space-y-4">
+              {suggestions.map((s, i) => (
+                <div key={i} className="flex items-start gap-3">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground flex-shrink-0">
+                        <Lightbulb className="h-5 w-5" />
+                    </div>
+                    <div>
+                        <h4 className="font-semibold">{s.title}</h4>
+                        <p className="text-sm text-muted-foreground">{s.suggestion}</p>
+                        <p className="text-xs text-muted-foreground mt-1 italic">
+                           {s.reasoning}
+                        </p>
+                    </div>
+                </div>
+              ))}
+            </div>
+          )}
+           {!isLoading && hasGenerated && suggestions.length === 0 && (
+             <p className="text-center text-muted-foreground">Could not generate suggestions at this time.</p>
+           )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function AccountsPage() {
   return (
@@ -60,7 +169,7 @@ export default function AccountsPage() {
           <div className="space-y-4">
             {accounts.map((account, index) => (
               <div key={account.id}>
-                <div className="flex items-center justify-between">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
                     <p className="font-medium">
                       {account.bankName} ({account.type})
@@ -69,19 +178,25 @@ export default function AccountsPage() {
                       {account.accountNumber}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold">
-                      {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Math.abs(account.balance))}
-                    </p>
-                    <p
-                      className={`text-sm ${
-                        account.balance >= 0
-                          ? 'text-green-600'
-                          : 'text-destructive'
-                      }`}
-                    >
-                      {account.balance >= 0 ? 'Available' : 'Due'}
-                    </p>
+                  <div className="flex items-center justify-end gap-4">
+                     <div className="text-right">
+                        <p className="text-lg font-bold">
+                        {new Intl.NumberFormat('en-IN', {
+                            style: 'currency',
+                            currency: 'INR',
+                        }).format(Math.abs(account.balance))}
+                        </p>
+                        <p
+                        className={`text-sm ${
+                            account.balance >= 0
+                            ? 'text-green-600'
+                            : 'text-destructive'
+                        }`}
+                        >
+                        {account.balance >= 0 ? 'Available' : 'Due'}
+                        </p>
+                    </div>
+                    {account.type === 'Credit' && <CreditCardAISuggestions accountName={account.bankName} />}
                   </div>
                 </div>
                 {index < accounts.length - 1 && <Separator className="my-4" />}
@@ -92,11 +207,13 @@ export default function AccountsPage() {
       </Card>
 
       <Card className="border-dashed">
-        <CardContent className="p-6 flex flex-col items-center justify-center text-center">
-            <PlusCircle className="h-8 w-8 text-muted-foreground mb-2" />
-            <h3 className="text-lg font-medium">Link Another Account</h3>
-            <p className="text-sm text-muted-foreground mb-4">Securely connect more accounts via SMS import.</p>
-            <Button variant="outline">Start Import</Button>
+        <CardContent className="flex flex-col items-center justify-center p-6 text-center">
+          <PlusCircle className="mb-2 h-8 w-8 text-muted-foreground" />
+          <h3 className="text-lg font-medium">Link Another Account</h3>
+          <p className="mb-4 text-sm text-muted-foreground">
+            Securely connect more accounts via SMS import.
+          </p>
+          <Button variant="outline">Start Import</Button>
         </CardContent>
       </Card>
     </div>
