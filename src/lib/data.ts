@@ -1,3 +1,4 @@
+
 import { Transaction, Budget, Goal, Investment, Loan } from '@/lib/types';
 
 export const transactions: Transaction[] = [
@@ -47,6 +48,11 @@ export const investments: Investment[] = [
   { id: 'inv3', name: 'Parag Parikh Flexi Cap', type: 'Mutual Fund', quantity: 100, purchasePrice: 75, currentPrice: 82 },
   { id: 'inv4', name: 'HDFC Bank', type: 'Equity', quantity: 25, purchasePrice: 1500, currentPrice: 1550 },
   { id: 'inv5', name: 'UTI Nifty 50 Index Fund', type: 'Mutual Fund', quantity: 500, purchasePrice: 150, currentPrice: 165 },
+  { id: 'inv6', name: 'EPF Account', type: 'EPF', quantity: 1, purchasePrice: 350000, currentPrice: 410000 },
+  { id: 'inv7', name: 'Public Provident Fund', type: 'PPF', quantity: 1, purchasePrice: 200000, currentPrice: 235000 },
+  { id: 'inv8', name: 'ICICI Bank FD', type: 'Fixed Deposit', quantity: 1, purchasePrice: 100000, currentPrice: 107500 },
+  { id: 'inv9', name: 'Company ESOPs', type: 'ESOP/RSU', quantity: 200, purchasePrice: 150, currentPrice: 450 },
+  { id: 'inv10', name: '7.75% GOI Savings Bond', type: 'Bonds', quantity: 5, purchasePrice: 10000, currentPrice: 10250 },
 ];
 
 export const loans: Loan[] = [

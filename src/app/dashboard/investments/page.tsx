@@ -1,3 +1,4 @@
+
 'use client';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -54,7 +55,7 @@ function InvestmentTable({ title, data, onDelete }: { title: string, data: Inves
               const investedValue = investment.purchasePrice * investment.quantity;
               const currentValue = investment.currentPrice * investment.quantity;
               const pnl = currentValue - investedValue;
-              const pnlPercent = (pnl / investedValue) * 100;
+              const pnlPercent = investedValue > 0 ? (pnl / investedValue) * 100 : 0;
               const isProfit = pnl >= 0;
 
               return (
@@ -183,8 +184,9 @@ export default function InvestmentsPage() {
   const [investments, setInvestments] = useState(initialInvestments);
   const { toast } = useToast();
 
-  const equityInvestments = investments.filter(inv => inv.type === 'Equity');
+  const equityInvestments = investments.filter(inv => inv.type === 'Equity' || inv.type === 'ESOP/RSU');
   const mfInvestments = investments.filter(inv => inv.type === 'Mutual Fund');
+  const fixedIncomeInvestments = investments.filter(inv => ['PF', 'PPF', 'Bonds', 'EPF', 'Fixed Deposit'].includes(inv.type));
 
   const totalInvestment = investments.reduce((acc, inv) => acc + inv.purchasePrice * inv.quantity, 0);
   const totalCurrentValue = investments.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
@@ -250,8 +252,9 @@ export default function InvestmentsPage() {
       
       <div className="space-y-8">
         <InvestmentNewsAI investments={investments} />
-        {equityInvestments.length > 0 && <InvestmentTable title="Equity" data={equityInvestments} onDelete={handleDeleteInvestment} />}
+        {equityInvestments.length > 0 && <InvestmentTable title="Equity & Stocks" data={equityInvestments} onDelete={handleDeleteInvestment} />}
         {mfInvestments.length > 0 && <InvestmentTable title="Mutual Funds" data={mfInvestments} onDelete={handleDeleteInvestment} />}
+        {fixedIncomeInvestments.length > 0 && <InvestmentTable title="Fixed Income & Other" data={fixedIncomeInvestments} onDelete={handleDeleteInvestment} />}
       </div>
 
     </div>
