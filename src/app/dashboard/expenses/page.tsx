@@ -25,14 +25,22 @@ import {
   Calendar,
   Loader2,
   Wand2,
+  Calendar as CalendarIcon,
 } from 'lucide-react';
 import { transactions, userFinancialData } from '@/lib/data';
 import {
   predictFutureSpending,
   PredictFutureSpendingOutput,
 } from '@/ai/flows/predict-future-spending';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
 
-const futureExpenses = [
+const initialFutureExpenses = [
   { id: 'fe1', name: 'Rent', amount: 25000, dueDate: '2024-08-01' },
   { id: 'fe2', name: 'Netflix', amount: 499, dueDate: '2024-08-05' },
   { id: 'fe3', name: 'Phone Bill', amount: 799, dueDate: '2024-08-10' },
@@ -46,10 +54,112 @@ const formatCurrency = (value: number) => {
   }).format(value);
 };
 
+function AddFutureExpenseDialog({ onAddExpense }: { onAddExpense: (expense: { id: string; name: string; amount: number; dueDate: string; }) => void }) {
+    const [open, setOpen] = React.useState(false);
+    const [name, setName] = React.useState("");
+    const [amount, setAmount] = React.useState("");
+    const [date, setDate] = React.useState<Date | undefined>(new Date());
+    const { toast } = useToast();
+
+    const handleAdd = () => {
+        if (name && amount && date) {
+            onAddExpense({
+                id: `fe-${Date.now()}`,
+                name,
+                amount: parseFloat(amount),
+                dueDate: format(date, 'yyyy-MM-dd'),
+            });
+            setOpen(false);
+            // Reset form
+            setName("");
+            setAmount("");
+            setDate(new Date());
+            toast({
+                title: "Future Expense Added",
+                description: `${name} has been added to your upcoming expenses.`
+            })
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Missing Fields",
+                description: "Please fill out all the fields.",
+            });
+        }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add Future Expense
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Add Future Expense</DialogTitle>
+                    <DialogDescription>
+                        Add a recurring or one-time upcoming expense.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="name" className="text-right">
+                            Name
+                        </Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" placeholder="e.g. Rent" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="amount" className="text-right">
+                            Amount (INR)
+                        </Label>
+                        <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="col-span-3" placeholder="e.g. 25000" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="date" className="text-right">
+                            Due Date
+                        </Label>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "w-full justify-start text-left font-normal col-span-3",
+                                        !date && "text-muted-foreground"
+                                    )}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                                <Calendar
+                                    mode="single"
+                                    selected={date}
+                                    onSelect={setDate}
+                                    initialFocus
+                                />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button onClick={handleAdd}>Add Expense</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function ExpensesPage() {
   const [prediction, setPrediction] =
     React.useState<PredictFutureSpendingOutput | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [futureExpenses, setFutureExpenses] = React.useState(initialFutureExpenses);
+
+  const handleAddFutureExpense = (newExpense: { id: string; name: string; amount: number; dueDate: string; }) => {
+    setFutureExpenses((prev) => [...prev, newExpense].sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));
+  }
 
   const handlePredictSpending = async () => {
     setIsLoading(true);
@@ -151,7 +261,7 @@ export default function ExpensesPage() {
               {futureExpenses.map((expense) => (
                 <TableRow key={expense.id}>
                   <TableCell className="font-medium">{expense.name}</TableCell>
-                  <TableCell>{expense.dueDate}</TableCell>
+                  <TableCell>{format(new Date(expense.dueDate), 'do MMMM, yyyy')}</TableCell>
                   <TableCell className="text-right font-medium">
                     {formatCurrency(expense.amount)}
                   </TableCell>
@@ -161,10 +271,7 @@ export default function ExpensesPage() {
           </Table>
         </CardContent>
         <CardFooter>
-          <Button variant="outline">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Future Expense
-          </Button>
+          <AddFutureExpenseDialog onAddExpense={handleAddFutureExpense} />
         </CardFooter>
       </Card>
       
