@@ -46,7 +46,7 @@ export async function evaluateLoans(input: EvaluateLoansInput): Promise<Evaluate
 
 const prompt = ai.definePrompt({
   name: 'evaluateLoansPrompt',
-  input: { schema: EvaluateLoansInputSchema },
+  input: { schema: z.object({ loansAsJsonString: z.string() }) },
   output: { schema: EvaluateLoansOutputSchema },
   prompt: `You are an expert financial analyst AI for the Indian market. Your task is to evaluate a user's existing loan portfolio and classify each loan as "Good", "Bad", or "Neutral".
 
@@ -59,7 +59,7 @@ General Interest Rate Benchmarks for Classification in India:
 - Education Loans: Good (< 9%), Neutral (9-12%), Bad (> 12%)
 
 USER'S LOANS:
-{{{JSON.stringify loans}}}
+{{{loansAsJsonString}}}
 
 For each loan in the user's portfolio, you MUST:
 1. Compare its interest rate to the benchmarks for its type.
@@ -77,7 +77,7 @@ const evaluateLoansFlow = ai.defineFlow(
     outputSchema: EvaluateLoansOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const { output } = await prompt({ loansAsJsonString: JSON.stringify(input.loans) });
     return output!;
   }
 );
