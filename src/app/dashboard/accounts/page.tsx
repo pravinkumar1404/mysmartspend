@@ -18,12 +18,13 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, PlusCircle, Sparkles, Lightbulb } from 'lucide-react';
+import { Loader2, PlusCircle, Sparkles, Lightbulb, CalendarDays } from 'lucide-react';
 import { transactions } from '@/lib/data';
 import {
   optimizeCreditCardUsage,
   OptimizeCreditCardUsageOutput,
 } from '@/ai/flows/credit-card-optimization';
+import { format } from 'date-fns';
 
 const accounts = [
   {
@@ -46,6 +47,7 @@ const accounts = [
     accountNumber: '**** **** **** 9012',
     type: 'Credit',
     balance: -25000,
+    dueDate: '2024-08-15',
   },
 ];
 
@@ -177,6 +179,12 @@ export default function AccountsPage() {
                     <p className="text-sm text-muted-foreground">
                       {account.accountNumber}
                     </p>
+                    {account.type === 'Credit' && account.dueDate && (
+                        <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
+                            <CalendarDays className="h-4 w-4" />
+                            <span>Due Date: {format(new Date(account.dueDate), 'do MMMM yyyy')}</span>
+                        </div>
+                    )}
                   </div>
                   <div className="flex items-center justify-end gap-4">
                      <div className="text-right">
