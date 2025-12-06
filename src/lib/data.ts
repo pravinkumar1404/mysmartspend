@@ -1,4 +1,4 @@
-import { Transaction, Budget } from '@/lib/types';
+import { Transaction, Budget, Goal } from '@/lib/types';
 
 export const transactions: Transaction[] = [
   { id: 'txn1', date: '2024-07-28', merchant: 'Zomato', amount: 450, category: 'Food', type: 'debit', account: 'HDFC Bank' },
@@ -34,3 +34,9 @@ export const userFinancialData = {
   income: 75000,
   emiRatio: 0.2,
 };
+
+export const goals: Goal[] = [
+    { id: 'goal1', name: 'Goa Trip', targetAmount: 50000, savedAmount: 15000, targetDate: '2024-12-31' },
+    { id: 'goal2', name: 'New iPhone', targetAmount: 120000, savedAmount: 40000, targetDate: '2025-03-31' },
+    { id: 'goal3', name: 'Diwali Shopping', targetAmount: 25000, savedAmount: 26000, targetDate: '2024-10-20' },
+];

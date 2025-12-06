@@ -14,6 +14,7 @@ import {
   Sparkles,
   Settings,
   CreditCard,
+  Target,
 } from "lucide-react"
 
 const navItems = [
@@ -21,6 +22,7 @@ const navItems = [
   { href: "/dashboard/transactions", label: "Transactions", icon: Landmark, badge: "12" },
   { href: "/dashboard/accounts", label: "Accounts", icon: CreditCard },
   { href: "/dashboard/budgets", label: "Budgets", icon: Wallet },
+  { href: "/dashboard/goals", label: "Goals", icon: Target },
   { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
   { href: "/dashboard/savings", label: "Savings AI", icon: Sparkles },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },

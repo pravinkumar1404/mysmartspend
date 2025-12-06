@@ -13,3 +13,11 @@ export type Budget = {
   limit: number;
   spent: number;
 };
+
+export type Goal = {
+  id: string;
+  name: string;
+  targetAmount: number;
+  savedAmount: number;
+  targetDate: string;
+};

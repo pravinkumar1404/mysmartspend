@@ -1,0 +1,130 @@
+
+'use client';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { goals } from '@/lib/data';
+import { Goal } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { PlusCircle, Lightbulb, Target } from 'lucide-react';
+import { format, differenceInMonths, addMonths } from 'date-fns';
+
+function getProgressColor(value: number) {
+    if (value > 90) return 'bg-green-600';
+    if (value > 75) return 'bg-yellow-500';
+    return 'bg-primary';
+}
+
+// Mock AI Suggestions
+const mockSuggestions = [
+    { text: 'Set up a recurring transfer of ₹5,000 to your savings account each month.' },
+    { text: 'Reduce your "Food" spending by 15% to free up more cash.' },
+    { text: 'Sell items you no longer need online for some extra income.' },
+];
+
+function GoalCard({ goal }: { goal: Goal }) {
+    const percentage = (goal.savedAmount / goal.targetAmount) * 100;
+    const remaining = goal.targetAmount - goal.savedAmount;
+    const monthsLeft = differenceInMonths(new Date(goal.targetDate), new Date());
+    const monthlyContribution = remaining > 0 && monthsLeft > 0 ? remaining / monthsLeft : 0;
+  
+    return (
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>{goal.name}</CardTitle>
+            <span className="text-sm font-medium text-muted-foreground">
+              Target: {format(new Date(goal.targetDate), 'MMM yyyy')}
+            </span>
+          </div>
+          <CardDescription>
+            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(goal.savedAmount)} saved of {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(goal.targetAmount)}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Progress value={percentage} indicatorClassName={cn(getProgressColor(percentage))} />
+          <div className="mt-4 flex justify-between text-sm text-muted-foreground">
+            <span>
+              {remaining > 0
+                ? `${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(remaining)} left`
+                : 'Goal Reached!'}
+            </span>
+            <span>
+                {monthlyContribution > 0 && `~${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(monthlyContribution)}/month`}
+            </span>
+          </div>
+        </CardContent>
+        <CardFooter className="flex-col items-start gap-4">
+            <h4 className="text-sm font-semibold flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-400" /> AI Suggestions to reach your goal faster:</h4>
+            <div className="space-y-2 text-sm text-muted-foreground">
+                {mockSuggestions.map((suggestion, index) => (
+                    <p key={index}>- {suggestion.text}</p>
+                ))}
+            </div>
+        </CardFooter>
+      </Card>
+    );
+}
+
+export default function GoalsPage() {
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-headline font-bold flex items-center gap-2">
+            <Target className="w-8 h-8" /> Financial Goals
+          </h1>
+          <p className="text-muted-foreground">
+            Set and track your savings goals with AI-powered insights.
+          </p>
+        </div>
+      </div>
+      
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {goals.map((goal) => (
+            <GoalCard key={goal.id} goal={goal} />
+        ))}
+      </div>
+
+      <Separator />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Create a New Goal</CardTitle>
+          <CardDescription>What are you saving for?</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="goal-name">Goal Name</Label>
+                <Input id="goal-name" placeholder="e.g., European Vacation" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="target-amount">Target Amount (INR)</Label>
+                    <Input id="target-amount" type="number" placeholder="50000" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="target-date">Target Date</Label>
+                    <Input id="target-date" type="date" />
+                </div>
+            </div>
+        </CardContent>
+        <CardFooter>
+            <Button>
+                <PlusCircle className="mr-2 h-4 w-4" /> Create Goal
+            </Button>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}
