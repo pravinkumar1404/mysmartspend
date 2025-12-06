@@ -27,6 +27,7 @@ import {
   Wand2,
   Calendar as CalendarIcon,
   AlertTriangle,
+  Lightbulb,
 } from 'lucide-react';
 import { transactions, userFinancialData } from '@/lib/data';
 import {
@@ -165,21 +166,6 @@ export default function ExpensesPage() {
     setFutureExpenses((prev) => [...prev, newExpense].sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));
   }
 
-  const handlePredictSpending = async () => {
-    setIsLoading(true);
-    setPrediction(null);
-    try {
-      const result = await predictFutureSpending({
-        transactionHistory: JSON.stringify(userFinancialData.transactionHistory),
-      });
-      setPrediction(result);
-    } catch (error) {
-      console.error('Failed to predict spending:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const currentMonthExpenses = transactions
     .filter((t) => t.type === 'debit')
     .reduce((sum, t) => sum + t.amount, 0);
@@ -191,6 +177,23 @@ export default function ExpensesPage() {
 
   const totalProjected = currentMonthExpenses + upcomingMonthExpenses;
   const isOverLimit = totalProjected > spendingLimit;
+  
+  const handlePredictSpending = async () => {
+    setIsLoading(true);
+    setPrediction(null);
+    try {
+      const result = await predictFutureSpending({
+        transactionHistory: JSON.stringify(userFinancialData.transactionHistory),
+        spendingLimit: spendingLimit,
+        totalProjectedSpending: totalProjected,
+      });
+      setPrediction(result);
+    } catch (error) {
+      console.error('Failed to predict spending:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
   
   const chartConfig = {
     amount: {
@@ -314,29 +317,41 @@ export default function ExpensesPage() {
             An AI-powered prediction of your discretionary spending for the next 30 days.
           </CardDescription>
         </CardHeader>
-        <CardContent className="h-[350px] w-full">
+        <CardContent>
           {isLoading ? (
-            <div className="flex h-full items-center justify-center gap-2 text-muted-foreground">
+            <div className="flex h-[350px] items-center justify-center gap-2 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
               <span>Analyzing your spending patterns...</span>
             </div>
-          ) : prediction && prediction.predictedSpending.length > 0 ? (
-             <ChartContainer config={chartConfig} className="h-full w-full">
-              <BarChart accessibilityLayer data={prediction.predictedSpending}>
-                <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey="category"
-                  tickLine={false}
-                  tickMargin={10}
-                  axisLine={false}
-                />
-                <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => formatCurrency(value as number)} />
-                <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" formatter={(value) => formatCurrency(value as number)} />} />
-                <Bar dataKey="amount" fill="var(--color-amount)" radius={8} />
-              </BarChart>
-            </ChartContainer>
+          ) : prediction ? (
+            <div className="space-y-4">
+              <div className="h-[250px] w-full">
+                <ChartContainer config={chartConfig} className="h-full w-full">
+                  <BarChart accessibilityLayer data={prediction.predictedSpending}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis
+                      dataKey="category"
+                      tickLine={false}
+                      tickMargin={10}
+                      axisLine={false}
+                    />
+                    <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => formatCurrency(value as number)} />
+                    <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" formatter={(value) => formatCurrency(value as number)} />} />
+                    <Bar dataKey="amount" fill="var(--color-amount)" radius={8} />
+                  </BarChart>
+                </ChartContainer>
+              </div>
+              {prediction.suggestions && prediction.suggestions.length > 0 && (
+                <div>
+                   <h4 className="text-sm font-semibold flex items-center gap-2 mb-2"><Lightbulb className="w-4 h-4 text-yellow-400" /> AI Suggestions to Reduce Spending:</h4>
+                   <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
+                    {prediction.suggestions.map((s, i) => <li key={i}>{s.suggestion}</li>)}
+                   </ul>
+                </div>
+              )}
+            </div>
           ) : (
-             <div className="flex h-full items-center justify-center">
+             <div className="flex h-[350px] items-center justify-center">
                 <p className="text-muted-foreground">Click the button to generate your forecast.</p>
             </div>
           )}
