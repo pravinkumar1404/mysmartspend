@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { loans as initialLoans } from '@/lib/data';
 import { Loan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User } from 'lucide-react';
+import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { getLoanAdvice } from '@/ai/flows/loan-advisor-flow';
@@ -80,6 +80,10 @@ function LoanCard({ loan }: { loan: Loan }) {
          <div className="flex justify-between text-sm mt-1">
             <div className="text-muted-foreground">Next Payment</div>
             <div className="font-medium">{format(new Date(loan.nextDueDate), 'do MMMM yyyy')}</div>
+        </div>
+        <div className="flex justify-between text-sm mt-1">
+            <div className="text-muted-foreground">Loan Term</div>
+            <div className="font-medium">{loan.loanTermYears} years</div>
         </div>
       </CardContent>
     </Card>
@@ -238,11 +242,12 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
     const [totalAmount, setTotalAmount] = useState('');
     const [amountPaid, setAmountPaid] = useState('');
     const [interestRate, setInterestRate] = useState('');
+    const [loanTermYears, setLoanTermYears] = useState('');
     const [nextDueDate, setNextDueDate] = useState<Date | undefined>(new Date());
     const { toast } = useToast();
   
     const handleAdd = () => {
-      if (!lender || !type || !totalAmount || !amountPaid || !interestRate || !nextDueDate) {
+      if (!lender || !type || !totalAmount || !amountPaid || !interestRate || !nextDueDate || !loanTermYears) {
         toast({
           variant: 'destructive',
           title: 'Missing Fields',
@@ -258,6 +263,7 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
         totalAmount: parseFloat(totalAmount),
         amountPaid: parseFloat(amountPaid),
         interestRate: parseFloat(interestRate),
+        loanTermYears: parseInt(loanTermYears),
         nextDueDate: format(nextDueDate, 'yyyy-MM-dd'),
       });
   
@@ -268,6 +274,7 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
       setTotalAmount('');
       setAmountPaid('');
       setInterestRate('');
+      setLoanTermYears('');
       setNextDueDate(new Date());
 
       toast({
@@ -283,7 +290,7 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
             <PlusCircle className="mr-2 h-4 w-4" /> Add New Loan
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Add New Loan</DialogTitle>
             <DialogDescription>
@@ -319,9 +326,15 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
                     <Input id="amount-paid" type="number" value={amountPaid} onChange={(e) => setAmountPaid(e.target.value)} placeholder="e.g., 150000" />
                 </div>
             </div>
-            <div className="space-y-2">
-                <Label htmlFor="interest-rate">Interest Rate (% p.a.)</Label>
-                <Input id="interest-rate" type="number" value={interestRate} onChange={(e) => setInterestRate(e.target.value)} placeholder="e.g., 8.5" />
+             <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="interest-rate">Interest Rate (% p.a.)</Label>
+                    <Input id="interest-rate" type="number" value={interestRate} onChange={(e) => setInterestRate(e.target.value)} placeholder="e.g., 8.5" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="loan-term">Loan Term (years)</Label>
+                    <Input id="loan-term" type="number" value={loanTermYears} onChange={(e) => setLoanTermYears(e.target.value)} placeholder="e.g., 20" />
+                </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="date">Next Due Date</Label>
