@@ -51,7 +51,7 @@ const loanTypeIcons = {
     Education: <Landmark className="w-5 h-5" />,
 };
 
-function LoanCard({ loan, evaluation, onDelete }: { loan: Loan, evaluation?: EvaluateLoansOutput['evaluations'][0], onDelete: (id: string) => void }) {
+function LoanCard({ loan, evaluation, onDelete, onEdit }: { loan: Loan, evaluation?: EvaluateLoansOutput['evaluations'][0], onDelete: (id: string) => void, onEdit: (loan: Loan) => void }) {
   const { toast } = useToast();
   const percentage = (loan.amountPaid / loan.totalAmount) * 100;
   const remaining = loan.totalAmount - loan.amountPaid;
@@ -94,10 +94,12 @@ function LoanCard({ loan, evaluation, onDelete }: { loan: Loan, evaluation?: Eva
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => toast({ title: "Coming Soon!", description: "Editing will be available soon."})}>
-                                <Edit className="mr-2 h-4 w-4" />
-                                Edit
-                            </DropdownMenuItem>
+                            <EditLoanDialog loan={loan} onEditLoan={onEdit}>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                    <Edit className="mr-2 h-4 w-4" />
+                                    Edit
+                                </DropdownMenuItem>
+                            </EditLoanDialog>
                             <AlertDialogTrigger asChild>
                                 <DropdownMenuItem className="text-destructive">
                                     <Trash2 className="mr-2 h-4 w-4" />
@@ -316,30 +318,28 @@ function AiLoanAdvisor() {
     )
 }
 
-function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
-    const [open, setOpen] = useState(false);
-    const [lender, setLender] = useState('');
-    const [type, setType] = useState<Loan['type'] | ''>('');
-    const [totalAmount, setTotalAmount] = useState('');
-    const [amountPaid, setAmountPaid] = useState('');
-    const [interestRate, setInterestRate] = useState('');
-    const [loanTermYears, setLoanTermYears] = useState('');
-    const [startDate, setStartDate] = useState<Date | undefined>(new Date());
-    const [nextDueDate, setNextDueDate] = useState<Date | undefined>(new Date());
+function LoanForm({ onSave, loanToEdit, onComplete }: { onSave: (loan: Omit<Loan, 'id'>) => void, loanToEdit?: Loan, onComplete: () => void }) {
+    const [lender, setLender] = useState(loanToEdit?.lender || '');
+    const [type, setType] = useState<Loan['type'] | ''>(loanToEdit?.type || '');
+    const [totalAmount, setTotalAmount] = useState(loanToEdit?.totalAmount.toString() || '');
+    const [amountPaid, setAmountPaid] = useState(loanToEdit?.amountPaid.toString() || '');
+    const [interestRate, setInterestRate] = useState(loanToEdit?.interestRate.toString() || '');
+    const [loanTermYears, setLoanTermYears] = useState(loanToEdit?.loanTermYears.toString() || '');
+    const [startDate, setStartDate] = useState<Date | undefined>(loanToEdit ? new Date(loanToEdit.startDate) : new Date());
+    const [nextDueDate, setNextDueDate] = useState<Date | undefined>(loanToEdit ? new Date(loanToEdit.nextDueDate) : new Date());
     const { toast } = useToast();
-  
-    const handleAdd = () => {
+
+    const handleSave = () => {
       if (!lender || !type || !totalAmount || !amountPaid || !interestRate || !nextDueDate || !loanTermYears || !startDate) {
         toast({
           variant: 'destructive',
           title: 'Missing Fields',
-          description: 'Please fill out all the fields to add a loan.',
+          description: 'Please fill out all the fields to add or update a loan.',
         });
         return;
       }
   
-      onAddLoan({
-        id: `loan-${Date.now()}`,
+      onSave({
         lender,
         type: type as Loan['type'],
         totalAmount: parseFloat(totalAmount),
@@ -350,22 +350,115 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
         startDate: format(startDate, 'yyyy-MM-dd'),
       });
   
-      setOpen(false);
-      // Reset form
-      setLender('');
-      setType('');
-      setTotalAmount('');
-      setAmountPaid('');
-      setInterestRate('');
-      setLoanTermYears('');
-      setStartDate(new Date());
-      setNextDueDate(new Date());
-
-      toast({
-        title: 'Loan Added',
-        description: `Your ${type} loan from ${lender} has been added.`,
-      })
+      onComplete();
     };
+  
+    return (
+        <>
+            <div className="grid gap-4 py-4">
+                <div className="space-y-2">
+                <Label htmlFor="lender">Lender</Label>
+                <Input id="lender" value={lender} onChange={(e) => setLender(e.target.value)} placeholder="e.g., HDFC Bank" />
+                </div>
+                <div className="space-y-2">
+                <Label htmlFor="type">Loan Type</Label>
+                <Select onValueChange={(value) => setType(value as Loan['type'])} value={type}>
+                    <SelectTrigger id="type">
+                    <SelectValue placeholder="Select loan type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                    <SelectItem value="Home">Home Loan</SelectItem>
+                    <SelectItem value="Car">Car Loan</SelectItem>
+                    <SelectItem value="Personal">Personal Loan</SelectItem>
+                    <SelectItem value="Education">Education Loan</SelectItem>
+                    </SelectContent>
+                </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="total-amount">Total Amount</Label>
+                        <Input id="total-amount" type="number" value={totalAmount} onChange={(e) => setTotalAmount(e.target.value)} placeholder="e.g., 500000" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="amount-paid">Amount Paid</Label>
+                        <Input id="amount-paid" type="number" value={amountPaid} onChange={(e) => setAmountPaid(e.target.value)} placeholder="e.g., 150000" />
+                    </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="interest-rate">Interest Rate (% p.a.)</Label>
+                        <Input id="interest-rate" type="number" value={interestRate} onChange={(e) => setInterestRate(e.target.value)} placeholder="e.g., 8.5" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="loan-term">Loan Term (years)</Label>
+                        <Input id="loan-term" type="number" value={loanTermYears} onChange={(e) => setLoanTermYears(e.target.value)} placeholder="e.g., 20" />
+                    </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="start-date">Start Date</Label>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <Button
+                                variant="outline"
+                                className={cn(
+                                'w-full justify-start text-left font-normal',
+                                !startDate && 'text-muted-foreground'
+                                )}
+                            >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {startDate ? format(startDate, 'PPP') : <span>Pick a date</span>}
+                            </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                            <Calendar mode="single" selected={startDate} onSelect={setStartDate} initialFocus />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
+                    <div className="space-y-2">
+                    <Label htmlFor="next-due-date">Next Due Date</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            className={cn(
+                            'w-full justify-start text-left font-normal',
+                            !nextDueDate && 'text-muted-foreground'
+                            )}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {nextDueDate ? format(nextDueDate, 'PPP') : <span>Pick a date</span>}
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                        <Calendar mode="single" selected={nextDueDate} onSelect={setNextDueDate} initialFocus />
+                        </PopoverContent>
+                    </Popover>
+                    </div>
+                </div>
+            </div>
+            <DialogFooter>
+                <Button onClick={handleSave}>{loanToEdit ? 'Save Changes' : 'Add Loan'}</Button>
+            </DialogFooter>
+        </>
+    );
+}
+
+
+function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
+    const [open, setOpen] = useState(false);
+    const { toast } = useToast();
+  
+    const handleSave = (loanData: Omit<Loan, 'id'>) => {
+        onAddLoan({
+            id: `loan-${Date.now()}`,
+            ...loanData
+        });
+        toast({
+            title: 'Loan Added',
+            description: `Your ${loanData.type} loan from ${loanData.lender} has been added.`,
+        });
+    }
   
     return (
       <Dialog open={open} onOpenChange={setOpen}>
@@ -381,95 +474,45 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
               Enter the details of your loan to start tracking it.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="lender">Lender</Label>
-              <Input id="lender" value={lender} onChange={(e) => setLender(e.target.value)} placeholder="e.g., HDFC Bank" />
-            </div>
-             <div className="space-y-2">
-              <Label htmlFor="type">Loan Type</Label>
-              <Select onValueChange={(value) => setType(value as Loan['type'])} value={type}>
-                <SelectTrigger id="type">
-                  <SelectValue placeholder="Select loan type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Home">Home Loan</SelectItem>
-                  <SelectItem value="Car">Car Loan</SelectItem>
-                  <SelectItem value="Personal">Personal Loan</SelectItem>
-                  <SelectItem value="Education">Education Loan</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="total-amount">Total Amount</Label>
-                    <Input id="total-amount" type="number" value={totalAmount} onChange={(e) => setTotalAmount(e.target.value)} placeholder="e.g., 500000" />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="amount-paid">Amount Paid</Label>
-                    <Input id="amount-paid" type="number" value={amountPaid} onChange={(e) => setAmountPaid(e.target.value)} placeholder="e.g., 150000" />
-                </div>
-            </div>
-             <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="interest-rate">Interest Rate (% p.a.)</Label>
-                    <Input id="interest-rate" type="number" value={interestRate} onChange={(e) => setInterestRate(e.target.value)} placeholder="e.g., 8.5" />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="loan-term">Loan Term (years)</Label>
-                    <Input id="loan-term" type="number" value={loanTermYears} onChange={(e) => setLoanTermYears(e.target.value)} placeholder="e.g., 20" />
-                </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="start-date">Start Date</Label>
-                    <Popover>
-                        <PopoverTrigger asChild>
-                        <Button
-                            variant="outline"
-                            className={cn(
-                            'w-full justify-start text-left font-normal',
-                            !startDate && 'text-muted-foreground'
-                            )}
-                        >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {startDate ? format(startDate, 'PPP') : <span>Pick a date</span>}
-                        </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
-                        <Calendar mode="single" selected={startDate} onSelect={setStartDate} initialFocus />
-                        </PopoverContent>
-                    </Popover>
-                </div>
-                <div className="space-y-2">
-                <Label htmlFor="next-due-date">Next Due Date</Label>
-                <Popover>
-                    <PopoverTrigger asChild>
-                    <Button
-                        variant="outline"
-                        className={cn(
-                        'w-full justify-start text-left font-normal',
-                        !nextDueDate && 'text-muted-foreground'
-                        )}
-                    >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {nextDueDate ? format(nextDueDate, 'PPP') : <span>Pick a date</span>}
-                    </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                    <Calendar mode="single" selected={nextDueDate} onSelect={setNextDueDate} initialFocus />
-                    </PopoverContent>
-                </Popover>
-                </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button onClick={handleAdd}>Add Loan</Button>
-          </DialogFooter>
+          <LoanForm onSave={handleSave} onComplete={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
     );
 }
+
+function EditLoanDialog({ children, loan, onEditLoan }: { children: React.ReactNode, loan: Loan, onEditLoan: (loan: Loan) => void }) {
+    const [open, setOpen] = useState(false);
+    const { toast } = useToast();
+
+    const handleSave = (loanData: Omit<Loan, 'id'>) => {
+        onEditLoan({
+            id: loan.id,
+            ...loanData
+        });
+        toast({
+            title: 'Loan Updated',
+            description: `Your ${loanData.type} loan from ${loanData.lender} has been updated.`,
+        });
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                {children}
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Edit Loan</DialogTitle>
+                    <DialogDescription>
+                        Update the details of your loan from {loan.lender}.
+                    </DialogDescription>
+                </DialogHeader>
+                <LoanForm onSave={handleSave} loanToEdit={loan} onComplete={() => setOpen(false)} />
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 
 function AILoanEvaluation({ loans }: { loans: Loan[] }) {
     const [evaluations, setEvaluations] = useState<EvaluateLoansOutput | null>(null);
@@ -514,6 +557,10 @@ export default function LoansPage() {
 
   const handleAddLoan = (newLoan: Loan) => {
     setLoans((prev) => [newLoan, ...prev].sort((a,b) => new Date(a.nextDueDate).getTime() - new Date(b.nextDueDate).getTime()));
+  }
+
+  const handleEditLoan = (updatedLoan: Loan) => {
+    setLoans((prev) => prev.map(l => l.id === updatedLoan.id ? updatedLoan : l));
   }
 
   const handleDeleteLoan = (id: string) => {
@@ -657,7 +704,7 @@ export default function LoansPage() {
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {loansOfType.map((loan) => {
                         const evaluation = evaluations?.evaluations.find(e => e.loanId === loan.id);
-                        return <LoanCard key={loan.id} loan={loan} evaluation={evaluation} onDelete={handleDeleteLoan} />
+                        return <LoanCard key={loan.id} loan={loan} evaluation={evaluation} onDelete={handleDeleteLoan} onEdit={handleEditLoan} />
                     })}
                 </div>
             </div>
