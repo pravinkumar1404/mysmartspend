@@ -26,6 +26,7 @@ import {
   Loader2,
   Wand2,
   Calendar as CalendarIcon,
+  AlertTriangle,
 } from 'lucide-react';
 import { transactions, userFinancialData } from '@/lib/data';
 import {
@@ -39,6 +40,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const initialFutureExpenses = [
   { id: 'fe1', name: 'Rent', amount: 25000, dueDate: '2024-08-01' },
@@ -156,6 +158,7 @@ export default function ExpensesPage() {
     React.useState<PredictFutureSpendingOutput | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [futureExpenses, setFutureExpenses] = React.useState(initialFutureExpenses);
+  const [spendingLimit, setSpendingLimit] = React.useState(50000);
 
   const handleAddFutureExpense = (newExpense: { id: string; name: string; amount: number; dueDate: string; }) => {
     setFutureExpenses((prev) => [...prev, newExpense].sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));
@@ -185,6 +188,7 @@ export default function ExpensesPage() {
   );
 
   const totalProjected = currentMonthExpenses + upcomingMonthExpenses;
+  const isOverLimit = totalProjected > spendingLimit;
 
   return (
     <div className="space-y-8">
@@ -198,11 +202,21 @@ export default function ExpensesPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {isOverLimit && (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>Spending Alert!</AlertTitle>
+          <AlertDescription>
+            Your projected spending of {formatCurrency(totalProjected)} is over your set limit of {formatCurrency(spendingLimit)}.
+          </AlertDescription>
+        </Alert>
+      )}
+
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader>
             <CardTitle>Spent This Month</CardTitle>
-            <CardDescription>Total amount spent so far.</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
@@ -213,9 +227,6 @@ export default function ExpensesPage() {
         <Card>
           <CardHeader>
             <CardTitle>Upcoming This Month</CardTitle>
-            <CardDescription>
-              Fixed and recurring expenses to be paid.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
@@ -223,15 +234,25 @@ export default function ExpensesPage() {
             </p>
           </CardContent>
         </Card>
-        <Card className="bg-primary/10 border-primary">
+         <Card>
           <CardHeader>
-            <CardTitle>Total Projected Spending</CardTitle>
-            <CardDescription>
-              Your estimated total spending for this month.
-            </CardDescription>
+            <CardTitle>Spending Limit</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-primary">
+            <Input
+                type="number"
+                value={spendingLimit}
+                onChange={(e) => setSpendingLimit(Number(e.target.value))}
+                className="text-2xl font-bold p-0 border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+            />
+          </CardContent>
+        </Card>
+        <Card className={cn(isOverLimit ? 'bg-destructive/10 border-destructive' : 'bg-primary/10 border-primary')}>
+          <CardHeader>
+            <CardTitle>Total Projected</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className={cn("text-2xl font-bold", isOverLimit ? 'text-destructive' : 'text-primary')}>
               {formatCurrency(totalProjected)}
             </p>
           </CardContent>
