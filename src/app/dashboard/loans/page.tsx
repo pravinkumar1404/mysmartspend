@@ -51,6 +51,7 @@ const loanTypeIcons = {
 function LoanCard({ loan }: { loan: Loan }) {
   const percentage = (loan.amountPaid / loan.totalAmount) * 100;
   const remaining = loan.totalAmount - loan.amountPaid;
+  const yearsRemaining = loan.loanTermYears * (1 - (loan.amountPaid / loan.totalAmount));
 
   return (
     <Card>
@@ -82,8 +83,12 @@ function LoanCard({ loan }: { loan: Loan }) {
             <div className="font-medium">{format(new Date(loan.nextDueDate), 'do MMMM yyyy')}</div>
         </div>
         <div className="flex justify-between text-sm mt-1">
-            <div className="text-muted-foreground">Loan Term</div>
+            <div className="text-muted-foreground">Term</div>
             <div className="font-medium">{loan.loanTermYears} years</div>
+        </div>
+         <div className="flex justify-between text-sm mt-1">
+            <div className="text-muted-foreground">Remaining Term</div>
+            <div className="font-medium">~{yearsRemaining.toFixed(1)} years</div>
         </div>
       </CardContent>
     </Card>
@@ -453,3 +458,5 @@ export default function LoansPage() {
     </div>
   );
 }
+
+    
