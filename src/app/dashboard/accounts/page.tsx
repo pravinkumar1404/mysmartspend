@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -154,8 +155,10 @@ export default function AccountsPage() {
             Manage your linked bank accounts and cards.
           </p>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Link New Account
+        <Button asChild>
+          <Link href="/dashboard/import">
+            <PlusCircle className="mr-2 h-4 w-4" /> Link New Account
+          </Link>
         </Button>
       </div>
 
@@ -218,7 +221,9 @@ export default function AccountsPage() {
           <p className="mb-4 text-sm text-muted-foreground">
             Securely connect more accounts via SMS import.
           </p>
-          <Button variant="outline">Start Import</Button>
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/import">Start Import</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>
