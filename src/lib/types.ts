@@ -40,4 +40,5 @@ export type Loan = {
   interestRate: number;
   nextDueDate: string;
   loanTermYears: number;
+  startDate: string;
 };

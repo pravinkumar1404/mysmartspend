@@ -50,7 +50,7 @@ export const investments: Investment[] = [
 ];
 
 export const loans: Loan[] = [
-    { id: 'loan1', lender: 'HDFC Bank', type: 'Home', totalAmount: 5000000, amountPaid: 1200000, interestRate: 8.5, nextDueDate: '2024-08-05', loanTermYears: 20 },
-    { id: 'loan2', lender: 'Bajaj Finance', type: 'Personal', totalAmount: 500000, amountPaid: 150000, interestRate: 14.0, nextDueDate: '2024-08-10', loanTermYears: 5 },
-    { id: 'loan3', lender: 'Maruti Suzuki Finance', type: 'Car', totalAmount: 800000, amountPaid: 650000, interestRate: 9.2, nextDueDate: '2024-08-15', loanTermYears: 7 },
+    { id: 'loan1', lender: 'HDFC Bank', type: 'Home', totalAmount: 5000000, amountPaid: 1200000, interestRate: 8.5, nextDueDate: '2024-08-05', loanTermYears: 20, startDate: '2021-06-01' },
+    { id: 'loan2', lender: 'Bajaj Finance', type: 'Personal', totalAmount: 500000, amountPaid: 150000, interestRate: 14.0, nextDueDate: '2024-08-10', loanTermYears: 5, startDate: '2023-01-15' },
+    { id: 'loan3', lender: 'Maruti Suzuki Finance', type: 'Car', totalAmount: 800000, amountPaid: 650000, interestRate: 9.2, nextDueDate: '2024-08-15', loanTermYears: 7, startDate: '2022-09-20' },
 ];

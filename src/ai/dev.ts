@@ -10,3 +10,4 @@ import '@/ai/flows/sms-parser-flow.ts';
 import '@/ai/flows/credit-card-optimization.ts';
 import '@/ai/flows/investment-news-flow.ts';
 import '@/ai/flows/loan-advisor-flow.ts';
+import '@/ai/flows/evaluate-loans-flow.ts';

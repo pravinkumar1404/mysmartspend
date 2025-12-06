@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { loans as initialLoans } from '@/lib/data';
 import { Loan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock } from 'lucide-react';
+import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock, Bot } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { getLoanAdvice } from '@/ai/flows/loan-advisor-flow';
@@ -32,6 +32,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { evaluateLoans, EvaluateLoansOutput } from '@/ai/flows/evaluate-loans-flow';
+import { Badge } from '@/components/ui/badge';
 
 const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -48,13 +50,24 @@ const loanTypeIcons = {
     Education: <Landmark className="w-5 h-5" />,
 };
 
-function LoanCard({ loan }: { loan: Loan }) {
+function LoanCard({ loan, evaluation }: { loan: Loan, evaluation?: EvaluateLoansOutput['evaluations'][0] }) {
   const percentage = (loan.amountPaid / loan.totalAmount) * 100;
   const remaining = loan.totalAmount - loan.amountPaid;
   const yearsRemaining = loan.loanTermYears * (1 - (loan.amountPaid / loan.totalAmount));
 
+  const getEvaluationBadge = () => {
+    if (!evaluation) return null;
+    if (evaluation.classification === 'Good') {
+        return <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-200">{evaluation.classification}</Badge>
+    }
+    if (evaluation.classification === 'Bad') {
+        return <Badge variant="destructive">{evaluation.classification}</Badge>
+    }
+    return <Badge variant="outline">{evaluation.classification}</Badge>
+  }
+
   return (
-    <Card>
+    <Card className="flex flex-col">
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
@@ -73,24 +86,37 @@ function LoanCard({ loan }: { loan: Loan }) {
           {formatCurrency(loan.amountPaid)} paid of {formatCurrency(loan.totalAmount)}
         </div>
       </CardContent>
-      <CardContent>
-        <div className="flex justify-between text-sm">
+      <CardContent className="text-sm space-y-1">
+        <div className="flex justify-between">
             <div className="text-muted-foreground">Amount Remaining</div>
             <div className="font-medium">{formatCurrency(remaining)}</div>
         </div>
-         <div className="flex justify-between text-sm mt-1">
+         <div className="flex justify-between">
             <div className="text-muted-foreground">Next Payment</div>
             <div className="font-medium">{format(new Date(loan.nextDueDate), 'do MMMM yyyy')}</div>
         </div>
-        <div className="flex justify-between text-sm mt-1">
+        <div className="flex justify-between">
+            <div className="text-muted-foreground">Start Date</div>
+            <div className="font-medium">{format(new Date(loan.startDate), 'do MMMM yyyy')}</div>
+        </div>
+        <div className="flex justify-between">
             <div className="text-muted-foreground">Term</div>
             <div className="font-medium">{loan.loanTermYears} years</div>
         </div>
-         <div className="flex justify-between text-sm mt-1">
+         <div className="flex justify-between">
             <div className="text-muted-foreground">Remaining Term</div>
             <div className="font-medium">~{yearsRemaining.toFixed(1)} years</div>
         </div>
       </CardContent>
+       {evaluation && (
+        <CardFooter className="flex-col items-start gap-2 pt-4 border-t bg-accent/50 mt-auto">
+            <div className="flex justify-between items-center w-full">
+                <h4 className="text-sm font-semibold flex items-center gap-2"><Bot className="w-4 h-4" /> AI Evaluation</h4>
+                {getEvaluationBadge()}
+            </div>
+            <p className="text-sm text-muted-foreground italic">"{evaluation.reasoning}"</p>
+        </CardFooter>
+      )}
     </Card>
   );
 }
@@ -248,11 +274,12 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
     const [amountPaid, setAmountPaid] = useState('');
     const [interestRate, setInterestRate] = useState('');
     const [loanTermYears, setLoanTermYears] = useState('');
+    const [startDate, setStartDate] = useState<Date | undefined>(new Date());
     const [nextDueDate, setNextDueDate] = useState<Date | undefined>(new Date());
     const { toast } = useToast();
   
     const handleAdd = () => {
-      if (!lender || !type || !totalAmount || !amountPaid || !interestRate || !nextDueDate || !loanTermYears) {
+      if (!lender || !type || !totalAmount || !amountPaid || !interestRate || !nextDueDate || !loanTermYears || !startDate) {
         toast({
           variant: 'destructive',
           title: 'Missing Fields',
@@ -270,6 +297,7 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
         interestRate: parseFloat(interestRate),
         loanTermYears: parseInt(loanTermYears),
         nextDueDate: format(nextDueDate, 'yyyy-MM-dd'),
+        startDate: format(startDate, 'yyyy-MM-dd'),
       });
   
       setOpen(false);
@@ -280,6 +308,7 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
       setAmountPaid('');
       setInterestRate('');
       setLoanTermYears('');
+      setStartDate(new Date());
       setNextDueDate(new Date());
 
       toast({
@@ -341,25 +370,47 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
                     <Input id="loan-term" type="number" value={loanTermYears} onChange={(e) => setLoanTermYears(e.target.value)} placeholder="e.g., 20" />
                 </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="date">Next Due Date</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      'w-full justify-start text-left font-normal',
-                      !nextDueDate && 'text-muted-foreground'
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {nextDueDate ? format(nextDueDate, 'PPP') : <span>Pick a date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                  <Calendar mode="single" selected={nextDueDate} onSelect={setNextDueDate} initialFocus />
-                </PopoverContent>
-              </Popover>
+            <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="start-date">Start Date</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            className={cn(
+                            'w-full justify-start text-left font-normal',
+                            !startDate && 'text-muted-foreground'
+                            )}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {startDate ? format(startDate, 'PPP') : <span>Pick a date</span>}
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                        <Calendar mode="single" selected={startDate} onSelect={setStartDate} initialFocus />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <div className="space-y-2">
+                <Label htmlFor="next-due-date">Next Due Date</Label>
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        variant="outline"
+                        className={cn(
+                        'w-full justify-start text-left font-normal',
+                        !nextDueDate && 'text-muted-foreground'
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {nextDueDate ? format(nextDueDate, 'PPP') : <span>Pick a date</span>}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                    <Calendar mode="single" selected={nextDueDate} onSelect={setNextDueDate} initialFocus />
+                    </PopoverContent>
+                </Popover>
+                </div>
             </div>
           </div>
           <DialogFooter>
@@ -368,10 +419,47 @@ function AddLoanDialog({ onAddLoan }: { onAddLoan: (loan: Loan) => void }) {
         </DialogContent>
       </Dialog>
     );
-  }
+}
+
+function AILoanEvaluation({ loans }: { loans: Loan[] }) {
+    const [evaluations, setEvaluations] = useState<EvaluateLoansOutput | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const { toast } = useToast();
+    
+    const handleEvaluateLoans = async () => {
+        setIsLoading(true);
+        setEvaluations(null);
+        try {
+            const result = await evaluateLoans({ loans });
+            setEvaluations(result);
+            toast({
+                title: "Evaluation Complete",
+                description: "AI has analyzed your existing loans."
+            })
+        } catch (error) {
+            console.error("Failed to evaluate loans", error);
+            toast({
+                variant: 'destructive',
+                title: 'Evaluation Failed',
+                description: 'Could not get AI evaluation for your loans.',
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    
+    return {
+        evaluations,
+        isLoading,
+        triggerEvaluation: handleEvaluateLoans
+    };
+}
+
 
 export default function LoansPage() {
   const [loans, setLoans] = useState<Loan[]>(initialLoans);
+  const { evaluations, isLoading: isEvaluating, triggerEvaluation } = AILoanEvaluation({ loans });
+
 
   const handleAddLoan = (newLoan: Loan) => {
     setLoans((prev) => [newLoan, ...prev].sort((a,b) => new Date(a.nextDueDate).getTime() - new Date(b.nextDueDate).getTime()));
@@ -437,7 +525,32 @@ export default function LoansPage() {
         </Card>
       </div>
       
-      <AiLoanAdvisor />
+      <div className="grid md:grid-cols-2 gap-4">
+        <AiLoanAdvisor />
+        <Card className="flex flex-col">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-primary">
+                    <Bot className="w-6 h-6" />
+                    AI Loan Portfolio Review
+                </CardTitle>
+                <CardDescription>
+                   Let our AI analyze your existing loans to identify opportunities for improvement, like refinancing.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow flex items-center justify-center">
+                 <p className="text-sm text-center text-muted-foreground">
+                    {isEvaluating ? 'Analyzing your loans...' : (evaluations ? 'Analysis complete! See insights on your loan cards.' : 'Click below to get an AI-powered review of your loans.')}
+                </p>
+            </CardContent>
+            <CardFooter>
+                 <Button onClick={triggerEvaluation} disabled={isEvaluating}>
+                    {isEvaluating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                    Evaluate My Loans
+                </Button>
+            </CardFooter>
+        </Card>
+      </div>
+
 
       <div className="space-y-8">
         {Object.entries(groupedLoans).map(([type, loansOfType]) => (
@@ -447,9 +560,10 @@ export default function LoansPage() {
                     {type} Loans
                 </h2>
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {loansOfType.map((loan) => (
-                        <LoanCard key={loan.id} loan={loan} />
-                    ))}
+                    {loansOfType.map((loan) => {
+                        const evaluation = evaluations?.evaluations.find(e => e.loanId === loan.id);
+                        return <LoanCard key={loan.id} loan={loan} evaluation={evaluation} />
+                    })}
                 </div>
             </div>
         ))}
@@ -458,5 +572,3 @@ export default function LoansPage() {
     </div>
   );
 }
-
-    
