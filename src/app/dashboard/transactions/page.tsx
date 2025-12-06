@@ -78,6 +78,7 @@ import { Transaction } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
+import { useSearchParams } from "next/navigation"
 
 
 function TransactionForm({ onSave, transactionToEdit, onComplete }: { onSave: (expense: Transaction) => void, transactionToEdit?: Transaction | null, onComplete: () => void }) {
@@ -230,7 +231,7 @@ function AddTransactionDialog({ onAddExpense }: { onAddExpense: (expense: Transa
                     <DialogDescription>
                         Manually add a new transaction to your list.
                     </DialogDescription>
-                </DialogHeader>
+                </Header>
                 <TransactionForm onSave={onAddExpense} onComplete={() => setOpen(false)} />
             </DialogContent>
         </Dialog>
@@ -265,297 +266,316 @@ function EditTransactionDialog({ onEdit, transaction }: { onEdit: (transaction: 
     );
 }
 
-export default function TransactionsPage() {
-  const [data, setData] = React.useState(initialData);
-  const [sorting, setSorting] = React.useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({})
-  const [rowSelection, setRowSelection] = React.useState({})
-  const { toast } = useToast();
+function TransactionsDataTable() {
+    const [data, setData] = React.useState(initialData);
+    const [sorting, setSorting] = React.useState<SortingState>([])
+    const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+      []
+    )
+    const [columnVisibility, setColumnVisibility] =
+      React.useState<VisibilityState>({})
+    const [rowSelection, setRowSelection] = React.useState({})
+    const { toast } = useToast();
 
-  const handleAddExpense = (newExpense: Transaction) => {
-    setData([newExpense, ...data]);
-  }
-
-  const handleEditTransaction = (updatedTransaction: Transaction) => {
-    setData(data.map(t => t.id === updatedTransaction.id ? updatedTransaction : t));
-  }
-
-  const handleDeleteTransaction = (transactionId: string) => {
-    const transactionToDelete = data.find(t => t.id === transactionId);
-    setData(data.filter(t => t.id !== transactionId));
-    toast({
-        title: "Transaction Deleted",
-        description: `Transaction from ${transactionToDelete?.merchant} has been removed.`,
-    });
-  }
-
-
-const columns: ColumnDef<Transaction>[] = [
-  {
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  {
-    accessorKey: "merchant",
-    header: "Merchant",
-    cell: ({ row }) => (
-      <div className="capitalize">{row.getValue("merchant")}</div>
-    ),
-  },
-  {
-    accessorKey: "category",
-    header: "Category",
-    cell: ({ row }) => <Badge variant="outline">{row.getValue("category")}</Badge>,
-  },
-  {
-    accessorKey: "date",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Date
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-    cell: ({ row }) => <div>{row.getValue("date")}</div>,
-  },
+    const searchParams = useSearchParams()
+    const query = searchParams.get('q');
+  
+    const handleAddExpense = (newExpense: Transaction) => {
+      setData([newExpense, ...data]);
+    }
+  
+    const handleEditTransaction = (updatedTransaction: Transaction) => {
+      setData(data.map(t => t.id === updatedTransaction.id ? updatedTransaction : t));
+    }
+  
+    const handleDeleteTransaction = (transactionId: string) => {
+      const transactionToDelete = data.find(t => t.id === transactionId);
+      setData(data.filter(t => t.id !== transactionId));
+      toast({
+          title: "Transaction Deleted",
+          description: `Transaction from ${transactionToDelete?.merchant} has been removed.`,
+      });
+    }
+  
+  
+  const columns: ColumnDef<Transaction>[] = [
     {
-    accessorKey: "type",
-    header: "Type",
-    cell: ({ row }) => (
-      <div className="capitalize">{row.getValue("type")}</div>
-    ),
-  },
-  {
-    accessorKey: "amount",
-    header: () => <div className="text-right">Amount</div>,
-    cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("amount"))
-      const type = row.original.type;
-
-      const formatted = `Rs ${new Intl.NumberFormat("en-IN").format(amount)}`;
-
-      return <div className={`text-right font-medium ${type === 'credit' ? 'text-green-600' : ''}`}>{type === 'credit' ? '+' : '-'}{formatted}</div>
+      id: "select",
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
     },
-  },
-  {
-    id: "actions",
-    enableHiding: false,
-    cell: ({ row }) => {
-      const transaction = row.original
-      return (
-        <AlertDialog>
-            <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(transaction.id)}
-                >
-                Copy transaction ID
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <EditTransactionDialog onEdit={handleEditTransaction} transaction={transaction} />
-                <AlertDialogTrigger asChild>
-                    <DropdownMenuItem className="text-destructive">
-                        <Trash2 className="mr-2 h-4 w-4"/>
-                        Delete
-                    </DropdownMenuItem>
-                </AlertDialogTrigger>
-            </DropdownMenuContent>
-            </DropdownMenu>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete the transaction
-                        from "{transaction.merchant}".
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => handleDeleteTransaction(transaction.id)} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
-      )
+    {
+      accessorKey: "merchant",
+      header: "Merchant",
+      cell: ({ row }) => (
+        <div className="capitalize">{row.getValue("merchant")}</div>
+      ),
     },
-  },
-]
-
-
-  const table = useReactTable({
-    data,
-    columns,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      rowSelection,
+    {
+      accessorKey: "category",
+      header: "Category",
+      cell: ({ row }) => <Badge variant="outline">{row.getValue("category")}</Badge>,
     },
-  })
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Transactions</CardTitle>
-        <CardDescription>
-          A list of your recent transactions.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center py-4">
-          <Input
-            placeholder="Filter merchants..."
-            value={(table.getColumn("merchant")?.getFilterValue() as string) ?? ""}
-            onChange={(event) =>
-              table.getColumn("merchant")?.setFilterValue(event.target.value)
-            }
-            className="max-w-sm"
-          />
-          <div className="ml-auto flex items-center gap-2">
-            <DropdownMenu>
+    {
+      accessorKey: "date",
+      header: ({ column }) => {
+        return (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
+            Date
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        )
+      },
+      cell: ({ row }) => <div>{row.getValue("date")}</div>,
+    },
+      {
+      accessorKey: "type",
+      header: "Type",
+      cell: ({ row }) => (
+        <div className="capitalize">{row.getValue("type")}</div>
+      ),
+    },
+    {
+      accessorKey: "amount",
+      header: () => <div className="text-right">Amount</div>,
+      cell: ({ row }) => {
+        const amount = parseFloat(row.getValue("amount"))
+        const type = row.original.type;
+  
+        const formatted = `Rs ${new Intl.NumberFormat("en-IN").format(amount)}`;
+  
+        return <div className={`text-right font-medium ${type === 'credit' ? 'text-green-600' : ''}`}>{type === 'credit' ? '+' : '-'}{formatted}</div>
+      },
+    },
+    {
+      id: "actions",
+      enableHiding: false,
+      cell: ({ row }) => {
+        const transaction = row.original
+        return (
+          <AlertDialog>
+              <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  Columns <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                  <span className="sr-only">Open menu</span>
+                  <MoreHorizontal className="h-4 w-4" />
+                  </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {table
-                  .getAllColumns()
-                  .filter((column) => column.getCanHide())
-                  .map((column) => {
-                    return (
-                      <DropdownMenuCheckboxItem
-                        key={column.id}
-                        className="capitalize"
-                        checked={column.getIsVisible()}
-                        onCheckedChange={(value) =>
-                          column.toggleVisibility(!!value)
-                        }
-                      >
-                        {column.id}
-                      </DropdownMenuCheckboxItem>
-                    )
-                  })}
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuItem
+                  onClick={() => navigator.clipboard.writeText(transaction.id)}
+                  >
+                  Copy transaction ID
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <EditTransactionDialog onEdit={handleEditTransaction} transaction={transaction} />
+                  <AlertDialogTrigger asChild>
+                      <DropdownMenuItem className="text-destructive">
+                          <Trash2 className="mr-2 h-4 w-4"/>
+                          Delete
+                      </DropdownMenuItem>
+                  </AlertDialogTrigger>
               </DropdownMenuContent>
-            </DropdownMenu>
-            <AddTransactionDialog onAddExpense={handleAddExpense} />
+              </DropdownMenu>
+              <AlertDialogContent>
+                  <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete the transaction
+                          from "{transaction.merchant}".
+                      </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleDeleteTransaction(transaction.id)} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+                  </AlertDialogFooter>
+              </AlertDialogContent>
+          </AlertDialog>
+        )
+      },
+    },
+  ]
+  
+  
+    const table = useReactTable({
+      data,
+      columns,
+      onSortingChange: setSorting,
+      onColumnFiltersChange: setColumnFilters,
+      getCoreRowModel: getCoreRowModel(),
+      getPaginationRowModel: getPaginationRowModel(),
+      getSortedRowModel: getSortedRowModel(),
+      getFilteredRowModel: getFilteredRowModel(),
+      onColumnVisibilityChange: setColumnVisibility,
+      onRowSelectionChange: setRowSelection,
+      state: {
+        sorting,
+        columnFilters,
+        columnVisibility,
+        rowSelection,
+      },
+    })
+  
+    React.useEffect(() => {
+        if (query) {
+            table.getColumn("merchant")?.setFilterValue(query);
+        } else {
+             table.getColumn("merchant")?.setFilterValue("");
+        }
+    }, [query, table]);
+
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Transactions</CardTitle>
+          <CardDescription>
+            A list of your recent transactions.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center py-4">
+            <Input
+              placeholder="Filter merchants..."
+              value={(table.getColumn("merchant")?.getFilterValue() as string) ?? ""}
+              onChange={(event) =>
+                table.getColumn("merchant")?.setFilterValue(event.target.value)
+              }
+              className="max-w-sm"
+            />
+            <div className="ml-auto flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline">
+                    Columns <ChevronDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {table
+                    .getAllColumns()
+                    .filter((column) => column.getCanHide())
+                    .map((column) => {
+                      return (
+                        <DropdownMenuCheckboxItem
+                          key={column.id}
+                          className="capitalize"
+                          checked={column.getIsVisible()}
+                          onCheckedChange={(value) =>
+                            column.toggleVisibility(!!value)
+                          }
+                        >
+                          {column.id}
+                        </DropdownMenuCheckboxItem>
+                      )
+                    })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <AddTransactionDialog onAddExpense={handleAddExpense} />
+            </div>
           </div>
-        </div>
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => {
-                    return (
-                      <TableHead key={header.id}>
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                      </TableHead>
-                    )
-                  })}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    data-state={row.getIsSelected() && "selected"}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
-                      </TableCell>
-                    ))}
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => {
+                      return (
+                        <TableHead key={header.id}>
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(
+                                header.column.columnDef.header,
+                                header.getContext()
+                              )}
+                        </TableHead>
+                      )
+                    })}
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-24 text-center"
-                  >
-                    No results.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        <div className="flex items-center justify-end space-x-2 py-4">
-          <div className="flex-1 text-sm text-muted-foreground">
-            {table.getFilteredSelectedRowModel().rows.length} of{" "}
-            {table.getFilteredRowModel().rows.length} row(s) selected.
+                ))}
+              </TableHeader>
+              <TableBody>
+                {table.getRowModel().rows?.length ? (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() && "selected"}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length}
+                      className="h-24 text-center"
+                    >
+                      No results.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
           </div>
-          <div className="space-x-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              Next
-            </Button>
+          <div className="flex items-center justify-end space-x-2 py-4">
+            <div className="flex-1 text-sm text-muted-foreground">
+              {table.getFilteredSelectedRowModel().rows.length} of{" "}
+              {table.getFilteredRowModel().rows.length} row(s) selected.
+            </div>
+            <div className="space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
+                Next
+              </Button>
+            </div>
           </div>
-        </div>
-      </CardContent>
-    </Card>
-  )
+        </CardContent>
+      </Card>
+    )
+}
+
+export default function TransactionsPage() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <TransactionsDataTable />
+        </React.Suspense>
+    )
 }
