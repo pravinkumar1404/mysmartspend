@@ -1,4 +1,4 @@
-import { Transaction, Budget, Goal } from '@/lib/types';
+import { Transaction, Budget, Goal, Investment } from '@/lib/types';
 
 export const transactions: Transaction[] = [
   { id: 'txn1', date: '2024-07-28', merchant: 'Zomato', amount: 450, category: 'Food', type: 'debit', account: 'HDFC Bank' },
@@ -39,4 +39,12 @@ export const goals: Goal[] = [
     { id: 'goal1', name: 'Goa Trip', targetAmount: 50000, savedAmount: 15000, targetDate: '2024-12-31' },
     { id: 'goal2', name: 'New iPhone', targetAmount: 120000, savedAmount: 40000, targetDate: '2025-03-31' },
     { id: 'goal3', name: 'Diwali Shopping', targetAmount: 25000, savedAmount: 26000, targetDate: '2024-10-20' },
+];
+
+export const investments: Investment[] = [
+  { id: 'inv1', name: 'Reliance Industries', type: 'Equity', quantity: 10, purchasePrice: 2800, currentPrice: 2950 },
+  { id: 'inv2', name: 'Tata Motors', type: 'Equity', quantity: 50, purchasePrice: 950, currentPrice: 990 },
+  { id: 'inv3', name: 'Parag Parikh Flexi Cap', type: 'Mutual Fund', quantity: 100, purchasePrice: 75, currentPrice: 82 },
+  { id: 'inv4', name: 'HDFC Bank', type: 'Equity', quantity: 25, purchasePrice: 1500, currentPrice: 1550 },
+  { id: 'inv5', name: 'UTI Nifty 50 Index Fund', type: 'Mutual Fund', quantity: 500, purchasePrice: 150, currentPrice: 165 },
 ];

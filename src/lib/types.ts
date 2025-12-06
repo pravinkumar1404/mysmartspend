@@ -21,3 +21,12 @@ export type Goal = {
   savedAmount: number;
   targetDate: string;
 };
+
+export type Investment = {
+  id: string;
+  name: string;
+  type: 'Equity' | 'Mutual Fund';
+  quantity: number;
+  purchasePrice: number;
+  currentPrice: number;
+};

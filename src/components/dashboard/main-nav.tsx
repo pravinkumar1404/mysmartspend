@@ -16,12 +16,14 @@ import {
   CreditCard,
   Target,
   FileText,
+  Briefcase,
 } from "lucide-react"
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/transactions", label: "Transactions", icon: Landmark, badge: "12" },
   { href: "/dashboard/accounts", label: "Accounts", icon: CreditCard },
+  { href: "/dashboard/investments", label: "Investments", icon: Briefcase },
   { href: "/dashboard/budgets", label: "Budgets", icon: Wallet },
   { href: "/dashboard/goals", label: "Goals", icon: Target },
   { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
