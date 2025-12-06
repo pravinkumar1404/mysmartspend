@@ -11,7 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { goals as initialGoals, userFinancialData } from '@/lib/data';
+import { goals as initialGoals, userFinancialData, budgets } from '@/lib/data';
 import { Goal } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { PlusCircle, Lightbulb, Target } from 'lucide-react';
@@ -43,6 +43,7 @@ function GoalCard({ goal }: { goal: Goal }) {
                     },
                     transactionHistory: JSON.stringify(userFinancialData.transactionHistory),
                     monthlyIncome: userFinancialData.income,
+                    budgets: budgets,
                 });
                 setSuggestions(result.suggestions);
             } catch (error) {

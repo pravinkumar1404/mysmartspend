@@ -17,12 +17,19 @@ const GoalSchema = z.object({
   targetDate: z.string().describe('The target date to achieve the goal (YYYY-MM-DD).'),
 });
 
+const BudgetSchema = z.object({
+  category: z.string().describe('The budget category.'),
+  limit: z.number().describe('The budget limit in INR.'),
+  spent: z.number().describe('The amount spent in this category in INR.'),
+});
+
 const SavingsGoalSuggestionsInputSchema = z.object({
   goal: GoalSchema.describe('The financial goal the user wants to achieve.'),
   transactionHistory: z
     .string()
     .describe('A summary of the user\'s recent transaction history in JSON format.'),
   monthlyIncome: z.number().describe('The user\'s average monthly income in INR.'),
+  budgets: z.array(BudgetSchema).describe('The user\'s defined budgets.'),
 });
 export type SavingsGoalSuggestionsInput = z.infer<typeof SavingsGoalSuggestionsInputSchema>;
 
@@ -53,7 +60,7 @@ const prompt = ai.definePrompt({
   output: {schema: SavingsGoalSuggestionsOutputSchema},
   prompt: `You are a friendly and encouraging financial advisor AI. Your goal is to help a user in India achieve their financial goal by providing actionable savings suggestions.
 
-Analyze the user's goal, their income, and their recent spending habits to provide 3 personalized and realistic suggestions.
+Analyze the user's goal, their income, their recent spending habits, and their budget performance to provide 3 personalized and realistic suggestions.
 
 USER'S GOAL:
 - Goal: {{goal.name}}
@@ -64,11 +71,16 @@ USER'S GOAL:
 USER'S FINANCIALS:
 - Monthly Income: ₹{{monthlyIncome}}
 - Recent Transactions: {{{transactionHistory}}}
+- Budgets:
+{{#each budgets}}
+  - Category: {{this.category}}, Limit: ₹{{this.limit}}, Spent: ₹{{this.spent}}
+{{/each}}
+
 
 Based on this information, generate a list of 3 actionable suggestions. For each suggestion, provide a brief explanation and an estimated monthly savings in INR. The suggestions should be practical for someone in India.
 
 Focus on:
-- Identifying high-spending categories where cuts can be made.
+- Identifying high-spending categories where cuts can be made, especially where spending is close to or over budget.
 - Suggesting specific actions (e.g., "Cancel your Zomato Gold subscription" instead of "Spend less on food").
 - Recommending automated savings strategies.
 - Suggesting investment options like mutual funds (e.g., SIP in an index fund), high-yield savings accounts, or other relevant savings schemes in India.
