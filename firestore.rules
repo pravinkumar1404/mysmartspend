@@ -1,0 +1,98 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model where all user-specific data is siloed.
+ * Each user can only access data located under their own unique user ID path. This approach maximizes security
+ * and privacy by preventing any user from accessing another user's information.
+ *
+ * Data Structure: All user data is organized under the top-level collection `user_accounts`. The structure is
+ * `/user_accounts/{userId}`, where `{userId}` corresponds to the Firebase Authentication UID of the user.
+ * Any future user-related data should be placed in subcollections under this path to inherit the ownership-based
+ * security model.
+ *
+ * Key Security Decisions:
+ * - User Siloing: A user's access is strictly confined to documents where the path's `{userId}` matches their
+ *   authentication UID.
+ * - No User Listing: To protect user privacy and prevent data scraping, listing documents in the top-level
+ *   `/user_accounts` collection is explicitly disallowed.
+ * - Self-Creation: Users are permitted to create their own user account document upon initial sign-up, but
+ *   not for any other user ID.
+ * - Default Deny: All operations are denied by default unless explicitly allowed by a rule.
+ *
+ * Denormalization for Authorization: The core authorization model relies on the path structure itself. By nesting
+ * all user data under `/user_accounts/{userId}`, we avoid the need for slow and costly `get()` or `exists()` calls
+ * to other documents for authorization checks. The user's UID in the path is the sole source of truth for ownership.
+ *
+ * Structural Segregation: This ruleset uses path-based segregation to isolate each user's data. This is inherently
+ * more secure and performant for queries than using a single collection with boolean flags to denote ownership.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the requesting user's UID matches the document's {userId}.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Ensures an operation is performed by the owner on an existing document.
+     * Crucial for preventing updates or deletes on non-existent paths.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Prototyping Mode: Validates only the essential 'id' field on creation
+     * to ensure the document's internal ID matches the user's auth UID.
+     * This establishes the ownership link within the data itself.
+     */
+    function hasValidAccountIdOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * Prototyping Mode: Ensures the 'id' field, which links the document
+     * to a user, cannot be changed after creation.
+     */
+    function isAccountIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    // ----------------------------------------------------------------------
+    // Collection Rules
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Allows a user to create, read, update, and delete their own user account document, but not access others'.
+     * @path /user_accounts/{userId}
+     * @allow A signed-in user with UID 'user123' can (get) their own document at `/user_accounts/user123`.
+     * @allow A new user with UID 'user456' can (create) their document at `/user_accounts/user456` if the request data includes `{"id": "user456", ...}`.
+     * @deny A user 'user123' is blocked from (get)ting the document at `/user_accounts/user456`.
+     * @deny Any user, signed-in or not, is blocked from a (list) operation on the `user_accounts` collection to prevent user enumeration.
+     * @principle Restricts access to a user's own data tree and enforces relational integrity on create/update.
+     */
+    match /user_accounts/{userId} {
+      // Read Rules
+      allow get: if isOwner(userId);
+      allow list: if false; // Deny listing to prevent user enumeration.
+
+      // Write Rules
+      allow create: if isOwner(userId) && hasValidAccountIdOnCreate(userId);
+      allow update: if isExistingOwner(userId) && isAccountIdImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

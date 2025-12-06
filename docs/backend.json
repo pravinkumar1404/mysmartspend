@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "UserAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAccount",
+      "type": "object",
+      "description": "Stores user account information, linked to an external authentication provider.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserAccount entity."
+        },
+        "googleId": {
+          "type": "string",
+          "description": "The unique user ID provided by Google.",
+          "format": "string"
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "creationDate": {
+          "type": "string",
+          "description": "Date and time when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "googleId",
+        "email",
+        "firstName",
+        "lastName",
+        "creationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/user_accounts/{userId}",
+        "definition": {
+          "entityName": "UserAccount",
+          "schema": {
+            "$ref": "#/backend/entities/UserAccount"
+          },
+          "description": "Stores user account information. The 'userId' is the Firebase Authentication UID. Includes 'googleId' for Google login. Path-based ownership ensures only the user can access their account.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure prioritizes authorization independence and clarity for the SmartSpend application, focusing on securely managing user accounts and associated financial data derived from SMS messages. We leverage path-based ownership and denormalization to ensure secure and efficient data access.\n\n1.  **User Accounts:** User accounts are stored in `/user_accounts/{userId}`. This provides clear ownership and simplifies security rules. The `UserAccount` document includes the `googleId`, enabling authentication via Google.\n\n2.  **Authorization Independence:** All collections related to a user's financial data will reside under the `/user_accounts/{userId}` path.  This eliminates the need for `get()` calls to parent documents to authorize access to child documents, supporting atomic operations and easier debugging.\n\n3.  **QAPs (Queries are not Filters):** Segregation of data based on ownership (`/user_accounts/{userId}`) supports secure `list` operations, as rules can directly authorize reads based on the requested user ID without filtering.\n\n4.  **Future Expansion:** This structure easily accommodates future features such as budget management and fraud detection by adding subcollections under the `/user_accounts/{userId}` path, maintaining a clear and secure hierarchy."
+  }
+}
