@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -19,21 +19,25 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, PlusCircle, Sparkles, Lightbulb, CalendarDays } from 'lucide-react';
+import { Loader2, PlusCircle, Sparkles, Lightbulb, CalendarDays, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import { transactions } from '@/lib/data';
 import {
   optimizeCreditCardUsage,
   OptimizeCreditCardUsageOutput,
 } from '@/ai/flows/credit-card-optimization';
 import { format } from 'date-fns';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
 
-const accounts = [
+const initialAccounts = [
   {
     id: 'acc1',
     bankName: 'HDFC Bank',
     accountNumber: '**** **** **** 1234',
     type: 'Savings',
     balance: 150000,
+    dueDate: undefined,
   },
   {
     id: 'acc2',
@@ -41,6 +45,7 @@ const accounts = [
     accountNumber: '**** **** **** 5678',
     type: 'Savings',
     balance: 75000,
+    dueDate: undefined,
   },
   {
     id: 'acc3',
@@ -68,7 +73,7 @@ function CreditCardAISuggestions({ accountName }: { accountName: string }) {
       );
       const result = await optimizeCreditCardUsage({
         cardName: accountName,
-        transactions: cardTransactions,
+        transactions: cardTransactions.map(t => ({...t, id: t.id || ''})),
       });
       setSuggestions(result.suggestions);
     } catch (error) {
@@ -146,6 +151,18 @@ function CreditCardAISuggestions({ accountName }: { accountName: string }) {
 }
 
 export default function AccountsPage() {
+  const [accounts, setAccounts] = useState(initialAccounts);
+  const { toast } = useToast();
+
+  const handleDeleteAccount = (id: string) => {
+    const accountToDelete = accounts.find(a => a.id === id);
+    setAccounts(accounts.filter(a => a.id !== id));
+    toast({
+        title: "Account Deleted",
+        description: `The account ${accountToDelete?.bankName} has been removed.`,
+    });
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -174,8 +191,8 @@ export default function AccountsPage() {
           <div className="space-y-4">
             {accounts.map((account, index) => (
               <div key={account.id}>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
+                <div className="flex items-start justify-between gap-4">
+                  <div className='flex-1'>
                     <p className="font-medium">
                       {account.bankName} ({account.type})
                     </p>
@@ -189,7 +206,7 @@ export default function AccountsPage() {
                         </div>
                     )}
                   </div>
-                  <div className="flex items-center justify-end gap-4">
+                  <div className="flex items-center justify-end gap-2">
                      <div className="text-right">
                         <p className="text-lg font-bold">
                         Rs {new Intl.NumberFormat('en-IN').format(Math.abs(account.balance))}
@@ -205,6 +222,40 @@ export default function AccountsPage() {
                         </p>
                     </div>
                     {account.type === 'Credit' && <CreditCardAISuggestions accountName={account.bankName} />}
+                    <AlertDialog>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
+                                    <MoreVertical className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => toast({ title: "Coming Soon!", description: "Editing accounts will be available soon."})}>
+                                    <Edit className="mr-2 h-4 w-4" />
+                                    Edit
+                                </DropdownMenuItem>
+                                <AlertDialogTrigger asChild>
+                                    <DropdownMenuItem className="text-destructive">
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Delete
+                                    </DropdownMenuItem>
+                                </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete your
+                                account for {account.bankName}.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteAccount(account.id)} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
                 {index < accounts.length - 1 && <Separator className="my-4" />}
