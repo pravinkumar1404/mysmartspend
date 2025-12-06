@@ -30,3 +30,13 @@ export type Investment = {
   purchasePrice: number;
   currentPrice: number;
 };
+
+export type Loan = {
+  id: string;
+  lender: string;
+  type: 'Personal' | 'Home' | 'Car' | 'Education';
+  totalAmount: number;
+  amountPaid: number;
+  interestRate: number;
+  nextDueDate: string;
+};

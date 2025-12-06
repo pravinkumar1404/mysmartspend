@@ -9,3 +9,4 @@ import '@/ai/flows/savings-goal-suggestions.ts';
 import '@/ai/flows/sms-parser-flow.ts';
 import '@/ai/flows/credit-card-optimization.ts';
 import '@/ai/flows/investment-news-flow.ts';
+import '@/ai/flows/loan-advisor-flow.ts';

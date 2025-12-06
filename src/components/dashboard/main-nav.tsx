@@ -18,6 +18,7 @@ import {
   FileText,
   Briefcase,
   IndianRupee,
+  HandCoins,
 } from "lucide-react"
 
 const navItems = [
@@ -25,6 +26,7 @@ const navItems = [
   { href: "/dashboard/transactions", label: "Transactions", icon: Landmark, badge: "12" },
   { href: "/dashboard/expenses", label: "Expenses", icon: IndianRupee },
   { href: "/dashboard/accounts", label: "Accounts", icon: CreditCard },
+  { href: "/dashboard/loans", label: "Loans", icon: HandCoins },
   { href: "/dashboard/investments", label: "Investments", icon: Briefcase },
   { href: "/dashboard/budgets", label: "Budgets", icon: Wallet },
   { href: "/dashboard/goals", label: "Goals", icon: Target },

@@ -1,4 +1,4 @@
-import { Transaction, Budget, Goal, Investment } from '@/lib/types';
+import { Transaction, Budget, Goal, Investment, Loan } from '@/lib/types';
 
 export const transactions: Transaction[] = [
   { id: 'txn1', date: '2024-07-28', merchant: 'Zomato', amount: 450, category: 'Food', type: 'debit', account: 'HDFC Bank' },
@@ -47,4 +47,10 @@ export const investments: Investment[] = [
   { id: 'inv3', name: 'Parag Parikh Flexi Cap', type: 'Mutual Fund', quantity: 100, purchasePrice: 75, currentPrice: 82 },
   { id: 'inv4', name: 'HDFC Bank', type: 'Equity', quantity: 25, purchasePrice: 1500, currentPrice: 1550 },
   { id: 'inv5', name: 'UTI Nifty 50 Index Fund', type: 'Mutual Fund', quantity: 500, purchasePrice: 150, currentPrice: 165 },
+];
+
+export const loans: Loan[] = [
+    { id: 'loan1', lender: 'HDFC Bank', type: 'Home', totalAmount: 5000000, amountPaid: 1200000, interestRate: 8.5, nextDueDate: '2024-08-05'},
+    { id: 'loan2', lender: 'Bajaj Finance', type: 'Personal', totalAmount: 500000, amountPaid: 150000, interestRate: 14.0, nextDueDate: '2024-08-10'},
+    { id: 'loan3', lender: 'Maruti Suzuki Finance', type: 'Car', totalAmount: 800000, amountPaid: 650000, interestRate: 9.2, nextDueDate: '2024-08-15'},
 ];
