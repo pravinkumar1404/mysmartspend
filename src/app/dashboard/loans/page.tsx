@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { loans as initialLoans } from '@/lib/data';
 import { Loan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock, Bot } from 'lucide-react';
+import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock, Bot, Lightbulb } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { getLoanAdvice } from '@/ai/flows/loan-advisor-flow';
@@ -539,7 +539,7 @@ export default function LoansPage() {
             </CardHeader>
             <CardContent className="flex-grow flex items-center justify-center">
                  <p className="text-sm text-center text-muted-foreground">
-                    {isEvaluating ? 'Analyzing your loans...' : (evaluations ? 'Analysis complete! See insights on your loan cards.' : 'Click below to get an AI-powered review of your loans.')}
+                    {isEvaluating ? 'Analyzing your loans...' : (evaluations ? 'Analysis complete! See insights on your loan cards and advice below.' : 'Click below to get an AI-powered review of your loans.')}
                 </p>
             </CardContent>
             <CardFooter>
@@ -550,6 +550,20 @@ export default function LoansPage() {
             </CardFooter>
         </Card>
       </div>
+
+      {evaluations?.prepaymentAdvice && (
+        <Card className="bg-amber-50 border-amber-200">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-amber-900">
+                    <Lightbulb className="w-5 h-5 text-amber-500"/>
+                    AI Prepayment Opportunity
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-amber-800">{evaluations.prepaymentAdvice}</p>
+            </CardContent>
+        </Card>
+      )}
 
 
       <div className="space-y-8">
