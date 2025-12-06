@@ -161,7 +161,7 @@ export default function ExpensesPage() {
     setFutureExpenses((prev) => [...prev, newExpense].sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));
   }
 
-  const pastMonthExpenses = 42500; // Mock data for past month
+  const past3MonthsExpenses = 127500; // Mock data for past 3 months
 
   const currentMonthExpenses = transactions
     .filter((t) => t.type === 'debit')
@@ -226,11 +226,11 @@ export default function ExpensesPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
          <Card>
           <CardHeader>
-            <CardTitle>Past Month Expense</CardTitle>
+            <CardTitle>Past 3 Months Expense</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
-              {formatCurrency(pastMonthExpenses)}
+              {formatCurrency(past3MonthsExpenses)}
             </p>
           </CardContent>
         </Card>
@@ -247,10 +247,11 @@ export default function ExpensesPage() {
         <Card>
           <CardHeader>
             <CardTitle>Projected Next Month</CardTitle>
+            <CardDescription>Based on future expenses</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
-              ~{formatCurrency(45000)}
+              {formatCurrency(upcomingMonthExpenses)}
             </p>
           </CardContent>
         </Card>
