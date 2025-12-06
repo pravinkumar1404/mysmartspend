@@ -71,6 +71,7 @@ Focus on:
 - Identifying high-spending categories where cuts can be made.
 - Suggesting specific actions (e.g., "Cancel your Zomato Gold subscription" instead of "Spend less on food").
 - Recommending automated savings strategies.
+- Suggesting investment options like mutual funds (e.g., SIP in an index fund), high-yield savings accounts, or other relevant savings schemes in India.
 - Encouraging and positive language.
 
 Output your response in the required JSON format.`,
