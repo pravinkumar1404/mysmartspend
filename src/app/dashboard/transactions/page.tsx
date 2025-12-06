@@ -13,7 +13,8 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, ChevronDown, MoreHorizontal } from "lucide-react"
+import { ArrowUpDown, ChevronDown, MoreHorizontal, PlusCircle, Calendar as CalendarIcon } from "lucide-react"
+import { format } from "date-fns"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -26,7 +27,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Table,
   TableBody,
@@ -42,9 +53,19 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { transactions as data } from "@/lib/data"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
+import { transactions as initialData } from "@/lib/data"
 import { Transaction } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 
 const columns: ColumnDef<Transaction>[] = [
   {
@@ -96,6 +117,13 @@ const columns: ColumnDef<Transaction>[] = [
     },
     cell: ({ row }) => <div>{row.getValue("date")}</div>,
   },
+    {
+    accessorKey: "type",
+    header: "Type",
+    cell: ({ row }) => (
+      <div className="capitalize">{row.getValue("type")}</div>
+    ),
+  },
   {
     accessorKey: "amount",
     header: () => <div className="text-right">Amount</div>,
@@ -140,7 +168,137 @@ const columns: ColumnDef<Transaction>[] = [
   },
 ]
 
+function AddExpenseDialog({ onAddExpense }: { onAddExpense: (expense: Transaction) => void }) {
+    const [open, setOpen] = React.useState(false);
+    const [merchant, setMerchant] = React.useState("");
+    const [amount, setAmount] = React.useState("");
+    const [category, setCategory] = React.useState<Transaction['category'] | ''>('');
+    const [date, setDate] = React.useState<Date | undefined>(new Date());
+    const [type, setType] = React.useState<Transaction['type']>('debit');
+
+    const handleAdd = () => {
+        if (merchant && amount && category && date) {
+            onAddExpense({
+                id: `txn-${Date.now()}`,
+                merchant,
+                amount: parseFloat(amount),
+                category: category as Transaction['category'],
+                date: format(date, 'yyyy-MM-dd'),
+                type,
+                account: 'Manual',
+            });
+            setOpen(false);
+            // Reset form
+            setMerchant("");
+            setAmount("");
+            setCategory("");
+            setDate(new Date());
+            setType('debit');
+        } else {
+            // Basic validation feedback
+            alert("Please fill all fields");
+        }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Expense
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Add Expense</DialogTitle>
+                    <DialogDescription>
+                        Manually add a new expense to your transaction list.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="merchant" className="text-right">
+                            Merchant
+                        </Label>
+                        <Input id="merchant" value={merchant} onChange={(e) => setMerchant(e.target.value)} className="col-span-3" placeholder="e.g. Zomato" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="amount" className="text-right">
+                            Amount (INR)
+                        </Label>
+                        <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="col-span-3" placeholder="e.g. 500" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="category" className="text-right">
+                            Category
+                        </Label>
+                        <Select onValueChange={(value) => setCategory(value as Transaction['category'])} value={category}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Food">Food</SelectItem>
+                                <SelectItem value="Transport">Transport</SelectItem>
+                                <SelectItem value="Shopping">Shopping</SelectItem>
+                                <SelectItem value="Entertainment">Entertainment</SelectItem>
+                                <SelectItem value="Utilities">Utilities</SelectItem>
+                                <SelectItem value="Health">Health</SelectItem>
+                                <SelectItem value="Other">Other</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="date" className="text-right">
+                            Date
+                        </Label>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "w-full justify-start text-left font-normal col-span-3",
+                                        !date && "text-muted-foreground"
+                                    )}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                                <Calendar
+                                    mode="single"
+                                    selected={date}
+                                    onSelect={setDate}
+                                    initialFocus
+                                />
+                            </PopoverContent>
+                        </Popover>
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="type" className="text-right">
+                            Type
+                        </Label>
+                        <Select onValueChange={(value) => setType(value as Transaction['type'])} value={type}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="debit">Debit</SelectItem>
+                                <SelectItem value="credit">Credit</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button onClick={handleAdd}>Add Transaction</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function TransactionsPage() {
+  const [data, setData] = React.useState(initialData);
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
@@ -148,6 +306,10 @@ export default function TransactionsPage() {
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState({})
+
+  const handleAddExpense = (newExpense: Transaction) => {
+    setData([newExpense, ...data]);
+  }
 
   const table = useReactTable({
     data,
@@ -186,32 +348,35 @@ export default function TransactionsPage() {
             }
             className="max-w-sm"
           />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="ml-auto">
-                Columns <ChevronDown className="ml-2 h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {table
-                .getAllColumns()
-                .filter((column) => column.getCanHide())
-                .map((column) => {
-                  return (
-                    <DropdownMenuCheckboxItem
-                      key={column.id}
-                      className="capitalize"
-                      checked={column.getIsVisible()}
-                      onCheckedChange={(value) =>
-                        column.toggleVisibility(!!value)
-                      }
-                    >
-                      {column.id}
-                    </DropdownMenuCheckboxItem>
-                  )
-                })}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="ml-auto flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  Columns <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {table
+                  .getAllColumns()
+                  .filter((column) => column.getCanHide())
+                  .map((column) => {
+                    return (
+                      <DropdownMenuCheckboxItem
+                        key={column.id}
+                        className="capitalize"
+                        checked={column.getIsVisible()}
+                        onCheckedChange={(value) =>
+                          column.toggleVisibility(!!value)
+                        }
+                      >
+                        {column.id}
+                      </DropdownMenuCheckboxItem>
+                    )
+                  })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <AddExpenseDialog onAddExpense={handleAddExpense} />
+          </div>
         </div>
         <div className="rounded-md border">
           <Table>
