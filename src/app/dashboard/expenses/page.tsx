@@ -40,7 +40,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useToast } from '@/hooks/use-toast';
 import { transactions, userFinancialData } from '@/lib/data';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, subMonths } from 'date-fns';
 
 const initialFutureExpenses = [
   { id: 'fe1', name: 'Rent', amount: 25000, dueDate: '2024-08-01' },
@@ -161,7 +161,11 @@ export default function ExpensesPage() {
     setFutureExpenses((prev) => [...prev, newExpense].sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));
   }
 
-  const past3MonthsExpenses = 127500; // Mock data for past 3 months
+  const pastMonthsExpenses = [
+      { month: format(subMonths(new Date(), 1), 'MMMM'), amount: 42500 },
+      { month: format(subMonths(new Date(), 2), 'MMMM'), amount: 38200 },
+      { month: format(subMonths(new Date(), 3), 'MMMM'), amount: 41800 },
+  ];
 
   const currentMonthExpenses = transactions
     .filter((t) => t.type === 'debit')
@@ -224,37 +228,18 @@ export default function ExpensesPage() {
 
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-         <Card>
-          <CardHeader>
-            <CardTitle>Past 3 Months Expense</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">
-              {formatCurrency(past3MonthsExpenses)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Spent This Month</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">
-              {formatCurrency(currentMonthExpenses)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Upcoming Bills</CardTitle>
-            <CardDescription>From your future expenses list</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">
-              {formatCurrency(upcomingMonthExpenses)}
-            </p>
-          </CardContent>
-        </Card>
+         {pastMonthsExpenses.map(expense => (
+          <Card key={expense.month}>
+            <CardHeader>
+              <CardTitle>{expense.month} Spending</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold">
+                {formatCurrency(expense.amount)}
+              </p>
+            </CardContent>
+          </Card>
+         ))}
       </div>
       
       <div className="grid gap-4 md:grid-cols-2">
