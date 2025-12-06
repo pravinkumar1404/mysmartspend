@@ -108,7 +108,7 @@ const columns: ColumnDef<Transaction>[] = [
         currency: "INR",
       }).format(amount)
 
-      return <div className={`text-right font-medium ${type === 'credit' ? 'text-green-600' : ''}`}>{type === 'credit' ? '+' : '-'}{formatted}</div>
+      return <div className={`text-right font-medium ${type === 'credit' ? 'text-green-600' : ''}`}>{type === 'credit' ? '+' : '-'}{formatted.replace('₹', '₹')}</div>
     },
   },
   {

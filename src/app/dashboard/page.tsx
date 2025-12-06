@@ -115,12 +115,10 @@ async function FraudAlert() {
 
 
 export default function DashboardPage() {
-  const totalSpending = transactions
-    .filter((t) => t.type === 'debit')
+  const totalSpending = userFinancialData.transactionHistory
+    .filter((t) => (t.amount > 0))
     .reduce((sum, t) => sum + t.amount, 0);
-  const totalIncome = transactions
-    .filter((t) => t.type === 'credit')
-    .reduce((sum, t) => sum + t.amount, 0);
+  const totalIncome = userFinancialData.income;
 
   return (
     <div className="flex min-h-screen w-full flex-col">
