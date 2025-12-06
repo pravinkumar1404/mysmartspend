@@ -12,12 +12,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
-import { goals } from '@/lib/data';
+import { goals as initialGoals } from '@/lib/data';
 import { Goal } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { PlusCircle, Lightbulb, Target } from 'lucide-react';
-import { format, differenceInMonths, addMonths } from 'date-fns';
+import { format, differenceInMonths } from 'date-fns';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 function getProgressColor(value: number) {
     if (value > 90) return 'bg-green-600';
@@ -77,6 +78,43 @@ function GoalCard({ goal }: { goal: Goal }) {
 }
 
 export default function GoalsPage() {
+  const [goals, setGoals] = useState<Goal[]>(initialGoals);
+  const [goalName, setGoalName] = useState('');
+  const [targetAmount, setTargetAmount] = useState('');
+  const [targetDate, setTargetDate] = useState('');
+  const { toast } = useToast();
+
+  const handleCreateGoal = () => {
+    if (!goalName || !targetAmount || !targetDate) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Fields',
+        description: 'Please fill out all the fields to create a goal.',
+      });
+      return;
+    }
+
+    const newGoal: Goal = {
+      id: `goal${goals.length + 1}`,
+      name: goalName,
+      targetAmount: parseFloat(targetAmount),
+      savedAmount: 0,
+      targetDate: targetDate,
+    };
+
+    setGoals([...goals, newGoal]);
+
+    // Reset form
+    setGoalName('');
+    setTargetAmount('');
+    setTargetDate('');
+
+    toast({
+      title: 'Goal Created!',
+      description: `Your new goal "${goalName}" has been added.`,
+    });
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -96,8 +134,6 @@ export default function GoalsPage() {
         ))}
       </div>
 
-      <Separator />
-
       <Card>
         <CardHeader>
           <CardTitle>Create a New Goal</CardTitle>
@@ -106,21 +142,37 @@ export default function GoalsPage() {
         <CardContent className="space-y-4">
             <div className="space-y-2">
                 <Label htmlFor="goal-name">Goal Name</Label>
-                <Input id="goal-name" placeholder="e.g., European Vacation" />
+                <Input 
+                  id="goal-name" 
+                  placeholder="e.g., European Vacation" 
+                  value={goalName}
+                  onChange={(e) => setGoalName(e.target.value)}
+                />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                     <Label htmlFor="target-amount">Target Amount (INR)</Label>
-                    <Input id="target-amount" type="number" placeholder="50000" />
+                    <Input 
+                      id="target-amount" 
+                      type="number" 
+                      placeholder="50000" 
+                      value={targetAmount}
+                      onChange={(e) => setTargetAmount(e.target.value)}
+                    />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="target-date">Target Date</Label>
-                    <Input id="target-date" type="date" />
+                    <Input 
+                      id="target-date" 
+                      type="date" 
+                      value={targetDate}
+                      onChange={(e) => setTargetDate(e.target.value)}
+                    />
                 </div>
             </div>
         </CardContent>
         <CardFooter>
-            <Button>
+            <Button onClick={handleCreateGoal}>
                 <PlusCircle className="mr-2 h-4 w-4" /> Create Goal
             </Button>
         </CardFooter>
