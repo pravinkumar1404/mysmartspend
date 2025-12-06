@@ -50,7 +50,12 @@ export async function optimizeCreditCardUsage(
 
 const prompt = ai.definePrompt({
   name: 'creditCardOptimizationPrompt',
-  input: {schema: OptimizeCreditCardUsageInputSchema},
+  input: {
+    schema: z.object({
+      cardName: z.string(),
+      transactionsJSON: z.string(),
+    }),
+  },
   output: {schema: OptimizeCreditCardUsageOutputSchema},
   prompt: `You are a financial advisor AI specializing in credit card optimization for users in India.
 
@@ -61,7 +66,7 @@ CARD:
 
 TRANSACTIONS:
 """
-{{{JSON.stringify transactions}}}
+{{{transactionsJSON}}}
 """
 
 Based on this transaction data, generate a list of 3 actionable suggestions. For each suggestion, provide a title, the suggestion itself, and the reasoning behind it.
@@ -83,7 +88,10 @@ const creditCardOptimizationFlow = ai.defineFlow(
     outputSchema: OptimizeCreditCardUsageOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await prompt({
+      cardName: input.cardName,
+      transactionsJSON: JSON.stringify(input.transactions, null, 2),
+    });
     return output!;
   }
 );
