@@ -91,7 +91,7 @@ export async function analyzeInvestmentNews(input: InvestmentNewsInput): Promise
 
 const prompt = ai.definePrompt({
     name: 'investmentNewsPrompt',
-    input: { schema: InvestmentNewsInputSchema },
+    input: { schema: z.object({ portfolio: z.string() }) },
     output: { schema: InvestmentNewsOutputSchema },
     tools: [searchNewsTool],
     prompt: `You are a financial news analyst AI. Your task is to analyze a user's investment portfolio, find relevant news for each holding, and provide a summary of the potential impact.
@@ -101,7 +101,7 @@ const prompt = ai.definePrompt({
     After getting the news, synthesize the information into a brief, easy-to-understand summary and assess the potential impact.
     
     USER'S PORTFOLIO:
-    {{{JSON.stringify investments}}}
+    {{{portfolio}}}
     
     Generate one insight for each investment provided. Focus on the most impactful piece of news if multiple headlines are returned.
     
@@ -115,7 +115,9 @@ const investmentNewsFlow = ai.defineFlow(
     outputSchema: InvestmentNewsOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const { output } = await prompt({
+        portfolio: JSON.stringify(input.investments),
+      });
     return output!;
   }
 );
