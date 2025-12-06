@@ -13,14 +13,17 @@ import {
   BarChart3,
   Sparkles,
   Settings,
+  CreditCard,
 } from "lucide-react"
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/transactions", label: "Transactions", icon: Landmark, badge: "12" },
+  { href: "/dashboard/accounts", label: "Accounts", icon: CreditCard },
   { href: "/dashboard/budgets", label: "Budgets", icon: Wallet },
   { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
   { href: "/dashboard/savings", label: "Savings AI", icon: Sparkles },
+  { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
 export function MainNav({
