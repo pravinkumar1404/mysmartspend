@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { loans as initialLoans } from '@/lib/data';
 import { Loan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock, Bot, Lightbulb, MoreVertical, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock, Bot, Lightbulb, MoreVertical, Edit, Trash2, Repeat } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { getLoanAdvice } from '@/ai/flows/loan-advisor-flow';
@@ -529,6 +529,17 @@ export default function LoansPage() {
   const totalAmountPaid = loans.reduce((acc, loan) => acc + loan.amountPaid, 0);
   const totalRemaining = totalLoanAmount - totalAmountPaid;
 
+  const consolidatedEMI = loans.reduce((acc, loan) => {
+    const monthlyInterestRate = loan.interestRate / 100 / 12;
+    const numberOfPayments = loan.loanTermYears * 12;
+    if (monthlyInterestRate > 0) {
+        const emi = (loan.totalAmount * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, numberOfPayments)) / (Math.pow(1 + monthlyInterestRate, numberOfPayments) - 1);
+        return acc + emi;
+    }
+    // For zero interest loans, EMI is just principal / term
+    return acc + (loan.totalAmount / numberOfPayments);
+  }, 0);
+
   const groupedLoans = loans.reduce((acc, loan) => {
     if (!acc[loan.type]) {
       acc[loan.type] = [];
@@ -552,7 +563,7 @@ export default function LoansPage() {
         <AddLoanDialog onAddLoan={handleAddLoan} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Loan Amount</CardTitle>
@@ -580,7 +591,17 @@ export default function LoansPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{formatCurrency(totalRemaining)}</div>
-                <p className="text-xs text-muted-foreground">Remaining principal balance</p>
+                <p className="text-xs text-muted-foreground">Remaining principal</p>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Consolidated Monthly EMI</CardTitle>
+                <Repeat className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{formatCurrency(consolidatedEMI)}</div>
+                <p className="text-xs text-muted-foreground">Total monthly payment</p>
             </CardContent>
         </Card>
       </div>
