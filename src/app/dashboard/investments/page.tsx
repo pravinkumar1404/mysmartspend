@@ -2,9 +2,11 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { investments } from '@/lib/data';
+import { investments as initialInvestments } from '@/lib/data';
 import { Investment } from '@/lib/types';
-import { Briefcase, PlusCircle, ArrowUp, ArrowDown } from 'lucide-react';
+import { Briefcase, PlusCircle, ArrowUp, ArrowDown, Newspaper, Sparkles, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { analyzeInvestmentNews, InvestmentNewsOutput } from '@/ai/flows/investment-news-flow';
 
 const formatCurrency = (value: number) => {
   return new Intl.NumberFormat('en-IN', {
@@ -23,9 +25,9 @@ function InvestmentTable({ title, data }: { title: string, data: Investment[] })
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
-        <div className="flex justify-between items-center text-sm text-muted-foreground">
-          <p>Total Investment: {formatCurrency(totalInvestment)}</p>
-          <p>Current Value: {formatCurrency(currentValue)}</p>
+        <div className="flex justify-between items-center text-sm text-muted-foreground flex-wrap gap-2">
+          <span>Total Investment: {formatCurrency(totalInvestment)}</span>
+          <span>Current Value: {formatCurrency(currentValue)}</span>
           <div className={`flex items-center font-semibold ${overallGainLoss >= 0 ? 'text-green-600' : 'text-destructive'}`}>
             {overallGainLoss >= 0 ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
             {formatCurrency(Math.abs(overallGainLoss))} ({overallGainLossPercent.toFixed(2)}%)
@@ -74,13 +76,73 @@ function InvestmentTable({ title, data }: { title: string, data: Investment[] })
   );
 }
 
+function InvestmentNewsAI({ investments }: { investments: Investment[] }) {
+    const [news, setNews] = useState<InvestmentNewsOutput['insights']>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    
+    const handleFetchNews = async () => {
+        setIsLoading(true);
+        try {
+            const result = await analyzeInvestmentNews({ investments });
+            setNews(result.insights);
+        } catch (error) {
+            console.error("Failed to fetch investment news:", error);
+            // Optionally, set an error state to show in UI
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle className="flex items-center gap-2"><Newspaper className="w-6 h-6 text-primary" /> AI News Analysis</CardTitle>
+                        <CardDescription>AI-powered news and analysis for your portfolio.</CardDescription>
+                    </div>
+                    <Button onClick={handleFetchNews} disabled={isLoading} size="sm">
+                        {isLoading ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Sparkles className="mr-2 h-4 w-4" />
+                        )}
+                        Analyze My Portfolio
+                    </Button>
+                </div>
+            </CardHeader>
+            <CardContent>
+                {isLoading ? (
+                    <div className="flex justify-center items-center h-24">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    </div>
+                ) : news.length > 0 ? (
+                    <div className="space-y-4">
+                        {news.map((item, index) => (
+                            <div key={index} className="p-3 rounded-lg bg-accent/50">
+                               <p className="font-semibold text-primary">{item.investmentName}</p>
+                               <p className="text-sm">{item.newsSummary}</p>
+                               <p className="text-xs text-muted-foreground mt-1 italic">Potential Impact: {item.potentialImpact}</p>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center text-muted-foreground py-8">
+                        Click "Analyze My Portfolio" to get the latest news and AI-driven insights for your investments.
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
 
 export default function InvestmentsPage() {
-  const equityInvestments = investments.filter(inv => inv.type === 'Equity');
-  const mfInvestments = investments.filter(inv => inv.type === 'Mutual Fund');
+  const equityInvestments = initialInvestments.filter(inv => inv.type === 'Equity');
+  const mfInvestments = initialInvestments.filter(inv => inv.type === 'Mutual Fund');
 
-  const totalInvestment = investments.reduce((acc, inv) => acc + inv.purchasePrice * inv.quantity, 0);
-  const totalCurrentValue = investments.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
+  const totalInvestment = initialInvestments.reduce((acc, inv) => acc + inv.purchasePrice * inv.quantity, 0);
+  const totalCurrentValue = initialInvestments.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
   const totalPnl = totalCurrentValue - totalInvestment;
 
   return (
@@ -133,6 +195,7 @@ export default function InvestmentsPage() {
       </div>
       
       <div className="space-y-8">
+        <InvestmentNewsAI investments={initialInvestments} />
         <InvestmentTable title="Equity" data={equityInvestments} />
         <InvestmentTable title="Mutual Funds" data={mfInvestments} />
       </div>
