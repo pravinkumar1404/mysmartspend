@@ -5,3 +5,4 @@ import '@/ai/flows/fraud-detection-and-alerting.ts';
 import '@/ai/flows/personalized-savings-suggestions.ts';
 import '@/ai/flows/predict-future-spending.ts';
 import '@/ai/flows/savings-goal-suggestions.ts';
+import '@/ai/flows/sms-parser-flow.ts';

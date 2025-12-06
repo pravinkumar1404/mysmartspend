@@ -15,6 +15,7 @@ import {
   Settings,
   CreditCard,
   Target,
+  FileText,
 } from "lucide-react"
 
 const navItems = [
@@ -25,6 +26,7 @@ const navItems = [
   { href: "/dashboard/goals", label: "Goals", icon: Target },
   { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
   { href: "/dashboard/savings", label: "Savings AI", icon: Sparkles },
+  { href: "/dashboard/import", label: "Import", icon: FileText },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
