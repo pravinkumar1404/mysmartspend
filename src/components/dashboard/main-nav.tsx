@@ -19,6 +19,8 @@ import {
   Briefcase,
   IndianRupee,
   HandCoins,
+  Scale,
+  PiggyBank,
 } from "lucide-react"
 
 const navItems = [

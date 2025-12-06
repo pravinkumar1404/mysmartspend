@@ -10,6 +10,9 @@ import {
   IndianRupee,
   Sparkles,
   TrendingUp,
+  Scale,
+  Landmark,
+  PiggyBank,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -122,35 +125,47 @@ export default function DashboardPage() {
   const totalLoanLiability = loans.reduce((acc, loan) => acc + (loan.totalAmount - loan.amountPaid), 0);
   const totalCreditCardLiability = initialAccounts.filter(acc => acc.type === 'Credit').reduce((acc, a) => acc + Math.abs(a.balance), 0);
   
-  const netWorth = (totalInvestmentValue + totalSavings) - (totalLoanLiability + totalCreditCardLiability);
+  const totalAssets = totalInvestmentValue + totalSavings;
+  const totalLiabilities = totalLoanLiability + totalCreditCardLiability;
+  const netWorth = totalAssets - totalLiabilities;
 
 
   return (
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
-          <Card className="lg:col-span-2">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Overall Net Worth</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium">Net Worth</CardTitle>
+              <Scale className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">Rs {netWorth.toLocaleString('en-IN')}</div>
-              <p className="text-xs text-muted-foreground">Your financial snapshot: Assets - Liabilities</p>
+              <div className="text-2xl font-bold">Rs {netWorth.toLocaleString('en-IN')}</div>
+              <p className="text-xs text-muted-foreground">Your financial snapshot</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Income</CardTitle>
-              <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium">Total Assets</CardTitle>
+              <PiggyBank className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">Rs {totalIncome.toLocaleString('en-IN')}</div>
-              <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+              <div className="text-2xl font-bold">Rs {totalAssets.toLocaleString('en-IN')}</div>
+              <p className="text-xs text-muted-foreground">Investments + Savings</p>
             </CardContent>
           </Card>
-          <Card>
+           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Spending</CardTitle>
+              <CardTitle className="text-sm font-medium">Total Liabilities</CardTitle>
+              <Landmark className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">Rs {totalLiabilities.toLocaleString('en-IN')}</div>
+              <p className="text-xs text-muted-foreground">Loans + Credit Card Dues</p>
+            </CardContent>
+          </Card>
+           <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">This Month's Spending</CardTitle>
               <IndianRupee className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
