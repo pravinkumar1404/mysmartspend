@@ -246,8 +246,8 @@ export default function ExpensesPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Projected Next Month</CardTitle>
-            <CardDescription>Based on future expenses</CardDescription>
+            <CardTitle>Upcoming Bills</CardTitle>
+            <CardDescription>From your future expenses list</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
