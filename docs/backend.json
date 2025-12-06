@@ -36,17 +36,16 @@
       },
       "required": [
         "id",
-        "googleId",
         "email",
-        "firstName",
-        "lastName",
         "creationDate"
       ]
     }
   },
   "auth": {
     "providers": [
-      "google.com"
+      "google.com",
+      "password",
+      "phone"
     ]
   },
   "firestore": {
