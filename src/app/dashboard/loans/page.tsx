@@ -1,5 +1,5 @@
 'use client';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { loans as initialLoans } from '@/lib/data';
 import { Loan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock, Bot, Lightbulb } from 'lucide-react';
+import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark, Home, Car, User, CalendarClock, Bot, Lightbulb, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { getLoanAdvice } from '@/ai/flows/loan-advisor-flow';
@@ -34,6 +34,9 @@ import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { evaluateLoans, EvaluateLoansOutput } from '@/ai/flows/evaluate-loans-flow';
 import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
 
 const formatCurrency = (value: number) => {
     return `Rs ${new Intl.NumberFormat('en-IN', {
@@ -48,7 +51,8 @@ const loanTypeIcons = {
     Education: <Landmark className="w-5 h-5" />,
 };
 
-function LoanCard({ loan, evaluation }: { loan: Loan, evaluation?: EvaluateLoansOutput['evaluations'][0] }) {
+function LoanCard({ loan, evaluation, onDelete }: { loan: Loan, evaluation?: EvaluateLoansOutput['evaluations'][0], onDelete: (id: string) => void }) {
+  const { toast } = useToast();
   const percentage = (loan.amountPaid / loan.totalAmount) * 100;
   const remaining = loan.totalAmount - loan.amountPaid;
   const yearsRemaining = loan.loanTermYears * (1 - (loan.amountPaid / loan.totalAmount));
@@ -77,9 +81,44 @@ function LoanCard({ loan, evaluation }: { loan: Loan, evaluation?: EvaluateLoans
                 <CardTitle>{loan.lender}</CardTitle>
                 <CardDescription>{loan.type} Loan</CardDescription>
             </div>
-            <div className="text-right">
-                 <div className="text-sm font-bold">{loan.interestRate.toFixed(2)}% p.a.</div>
-                 <div className="text-xs text-muted-foreground">Interest Rate</div>
+            <div className="flex items-center">
+                 <div className="text-right">
+                    <div className="text-sm font-bold">{loan.interestRate.toFixed(2)}% p.a.</div>
+                    <div className="text-xs text-muted-foreground">Interest Rate</div>
+                 </div>
+                 <AlertDialog>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <MoreVertical className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => toast({ title: "Coming Soon!", description: "Editing will be available soon."})}>
+                                <Edit className="mr-2 h-4 w-4" />
+                                Edit
+                            </DropdownMenuItem>
+                            <AlertDialogTrigger asChild>
+                                <DropdownMenuItem className="text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    Delete
+                                </DropdownMenuItem>
+                            </AlertDialogTrigger>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete your {loan.type} loan from {loan.lender}.
+                        </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => onDelete(loan.id)} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </div>
       </CardHeader>
@@ -470,10 +509,20 @@ function AILoanEvaluation({ loans }: { loans: Loan[] }) {
 export default function LoansPage() {
   const [loans, setLoans] = useState<Loan[]>(initialLoans);
   const { evaluations, isLoading: isEvaluating, triggerEvaluation } = AILoanEvaluation({ loans });
+  const { toast } = useToast();
 
 
   const handleAddLoan = (newLoan: Loan) => {
     setLoans((prev) => [newLoan, ...prev].sort((a,b) => new Date(a.nextDueDate).getTime() - new Date(b.nextDueDate).getTime()));
+  }
+
+  const handleDeleteLoan = (id: string) => {
+    const loanToDelete = loans.find(l => l.id === id);
+    setLoans(loans.filter(l => l.id !== id));
+    toast({
+        title: "Loan Deleted",
+        description: `The loan from ${loanToDelete?.lender} has been removed.`
+    });
   }
 
   const totalLoanAmount = loans.reduce((acc, loan) => acc + loan.totalAmount, 0);
@@ -587,7 +636,7 @@ export default function LoansPage() {
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {loansOfType.map((loan) => {
                         const evaluation = evaluations?.evaluations.find(e => e.loanId === loan.id);
-                        return <LoanCard key={loan.id} loan={loan} evaluation={evaluation} />
+                        return <LoanCard key={loan.id} loan={loan} evaluation={evaluation} onDelete={handleDeleteLoan} />
                     })}
                 </div>
             </div>

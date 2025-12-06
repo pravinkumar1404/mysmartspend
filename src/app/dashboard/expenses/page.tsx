@@ -22,16 +22,18 @@ import {
   AlertTriangle,
   Calendar,
   Calendar as CalendarIcon,
+  Edit,
   IndianRupee,
   Lightbulb,
   Loader2,
   PlusCircle,
+  Trash2,
   Wand2,
 } from 'lucide-react';
 
 import { predictFutureSpending, type PredictFutureSpendingOutput } from '@/ai/flows/predict-future-spending';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -41,6 +43,8 @@ import { useToast } from '@/hooks/use-toast';
 import { transactions, userFinancialData } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { format, subMonths } from 'date-fns';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 const initialFutureExpenses = [
   { id: 'fe1', name: 'Rent', amount: 25000, dueDate: '2024-08-01' },
@@ -49,33 +53,42 @@ const initialFutureExpenses = [
   { id: 'fe4', name: 'Gym Membership', amount: 1500, dueDate: '2024-08-12' },
 ];
 
+type FutureExpense = typeof initialFutureExpenses[0];
+
 const formatCurrency = (value: number) => {
   return `Rs ${new Intl.NumberFormat('en-IN').format(value)}`;
 };
 
-function AddFutureExpenseDialog({ onAddExpense }: { onAddExpense: (expense: { id: string; name: string; amount: number; dueDate: string; }) => void }) {
-    const [open, setOpen] = React.useState(false);
+function FutureExpenseForm({ onSave, expenseToEdit, onComplete }: { onSave: (expense: FutureExpense) => void, expenseToEdit?: FutureExpense | null, onComplete: () => void }) {
     const [name, setName] = React.useState("");
     const [amount, setAmount] = React.useState("");
     const [date, setDate] = React.useState<Date | undefined>(new Date());
     const { toast } = useToast();
 
-    const handleAdd = () => {
+    React.useEffect(() => {
+        if (expenseToEdit) {
+            setName(expenseToEdit.name);
+            setAmount(expenseToEdit.amount.toString());
+            setDate(new Date(expenseToEdit.dueDate));
+        } else {
+            setName("");
+            setAmount("");
+            setDate(new Date());
+        }
+    }, [expenseToEdit]);
+
+    const handleSave = () => {
         if (name && amount && date) {
-            onAddExpense({
-                id: `fe-${Date.now()}`,
+            onSave({
+                id: expenseToEdit ? expenseToEdit.id : `fe-${Date.now()}`,
                 name,
                 amount: parseFloat(amount),
                 dueDate: format(date, 'yyyy-MM-dd'),
             });
-            setOpen(false);
-            // Reset form
-            setName("");
-            setAmount("");
-            setDate(new Date());
+            onComplete();
             toast({
-                title: "Future Expense Added",
-                description: `${name} has been added to your upcoming expenses.`
+                title: expenseToEdit ? "Expense Updated" : "Expense Added",
+                description: `${name} has been successfully ${expenseToEdit ? 'updated' : 'added'}.`
             })
         } else {
             toast({
@@ -86,6 +99,58 @@ function AddFutureExpenseDialog({ onAddExpense }: { onAddExpense: (expense: { id
         }
     };
 
+    return (
+        <>
+             <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="name" className="text-right">
+                        Name
+                    </Label>
+                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" placeholder="e.g. Rent" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="amount" className="text-right">
+                        Amount (INR)
+                    </Label>
+                    <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="col-span-3" placeholder="e.g. 25000" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="date" className="text-right">
+                        Due Date
+                    </Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant={"outline"}
+                                className={cn(
+                                    "w-full justify-start text-left font-normal col-span-3",
+                                    !date && "text-muted-foreground"
+                                )}
+                            >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {date ? format(date, "PPP") : <span>Pick a date</span>}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                            <Calendar
+                                mode="single"
+                                selected={date}
+                                onSelect={setDate}
+                                initialFocus
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+            </div>
+            <DialogFooter>
+                <Button onClick={handleSave}>{expenseToEdit ? 'Save Changes' : 'Add Expense'}</Button>
+            </DialogFooter>
+        </>
+    )
+}
+
+function AddFutureExpenseDialog({ onAddExpense }: { onAddExpense: (expense: FutureExpense) => void }) {
+    const [open, setOpen] = React.useState(false);
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -101,54 +166,34 @@ function AddFutureExpenseDialog({ onAddExpense }: { onAddExpense: (expense: { id
                         Add a recurring or one-time upcoming expense.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="name" className="text-right">
-                            Name
-                        </Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" placeholder="e.g. Rent" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="amount" className="text-right">
-                            Amount (INR)
-                        </Label>
-                        <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="col-span-3" placeholder="e.g. 25000" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="date" className="text-right">
-                            Due Date
-                        </Label>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <Button
-                                    variant={"outline"}
-                                    className={cn(
-                                        "w-full justify-start text-left font-normal col-span-3",
-                                        !date && "text-muted-foreground"
-                                    )}
-                                >
-                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {date ? format(date, "PPP") : <span>Pick a date</span>}
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0">
-                                <Calendar
-                                    mode="single"
-                                    selected={date}
-                                    onSelect={setDate}
-                                    initialFocus
-                                />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button onClick={handleAdd}>Add Expense</Button>
-                </DialogFooter>
+                <FutureExpenseForm onSave={onAddExpense} onComplete={() => setOpen(false)} />
             </DialogContent>
         </Dialog>
     );
 }
+
+function EditFutureExpenseDialog({ onEditExpense, expense }: { onEditExpense: (expense: FutureExpense) => void, expense: FutureExpense }) {
+    const [open, setOpen] = React.useState(false);
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                    <Edit className="h-4 w-4" />
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Edit Future Expense</DialogTitle>
+                    <DialogDescription>
+                        Update the details of this upcoming expense.
+                    </DialogDescription>
+                </DialogHeader>
+                <FutureExpenseForm onSave={onEditExpense} expenseToEdit={expense} onComplete={() => setOpen(false)} />
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 
 export default function ExpensesPage() {
   const [prediction, setPrediction] =
@@ -156,9 +201,22 @@ export default function ExpensesPage() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [futureExpenses, setFutureExpenses] = React.useState(initialFutureExpenses);
   const [spendingLimit, setSpendingLimit] = React.useState(50000);
+  const { toast } = useToast();
 
-  const handleAddFutureExpense = (newExpense: { id: string; name: string; amount: number; dueDate: string; }) => {
+  const handleAddFutureExpense = (newExpense: FutureExpense) => {
     setFutureExpenses((prev) => [...prev, newExpense].sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));
+  }
+
+  const handleEditFutureExpense = (updatedExpense: FutureExpense) => {
+    setFutureExpenses((prev) => prev.map(e => e.id === updatedExpense.id ? updatedExpense : e).sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));
+  }
+
+  const handleDeleteFutureExpense = (expenseId: string) => {
+    setFutureExpenses((prev) => prev.filter(e => e.id !== expenseId));
+    toast({
+        title: "Expense Deleted",
+        description: "The future expense has been removed."
+    })
   }
 
   const pastMonthsExpenses = [
@@ -290,6 +348,7 @@ export default function ExpensesPage() {
                 <TableHead>Expense Name</TableHead>
                 <TableHead>Due Date</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -299,6 +358,28 @@ export default function ExpensesPage() {
                   <TableCell>{format(new Date(expense.dueDate), 'do MMMM, yyyy')}</TableCell>
                   <TableCell className="text-right font-medium">
                     {formatCurrency(expense.amount)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <EditFutureExpenseDialog expense={expense} onEditExpense={handleEditFutureExpense} />
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0 text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the future expense "{expense.name}".
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteFutureExpense(expense.id)} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))}

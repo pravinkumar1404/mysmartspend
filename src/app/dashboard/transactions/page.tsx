@@ -13,10 +13,10 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, ChevronDown, MoreHorizontal, PlusCircle, Calendar as CalendarIcon } from "lucide-react"
+import { ArrowUpDown, ChevronDown, MoreHorizontal, PlusCircle, Calendar as CalendarIcon, Edit, Trash2 } from "lucide-react"
 import { format } from "date-fns"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -36,6 +36,17 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+  } from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -66,6 +77,222 @@ import { transactions as initialData } from "@/lib/data"
 import { Transaction } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { useToast } from "@/hooks/use-toast"
+
+
+function TransactionForm({ onSave, transactionToEdit, onComplete }: { onSave: (expense: Transaction) => void, transactionToEdit?: Transaction | null, onComplete: () => void }) {
+    const [merchant, setMerchant] = React.useState("");
+    const [amount, setAmount] = React.useState("");
+    const [category, setCategory] = React.useState<Transaction['category'] | ''>('');
+    const [date, setDate] = React.useState<Date | undefined>(new Date());
+    const [type, setType] = React.useState<Transaction['type']>('debit');
+    const { toast } = useToast();
+
+    React.useEffect(() => {
+        if (transactionToEdit) {
+            setMerchant(transactionToEdit.merchant);
+            setAmount(transactionToEdit.amount.toString());
+            setCategory(transactionToEdit.category);
+            setDate(new Date(transactionToEdit.date));
+            setType(transactionToEdit.type);
+        } else {
+            setMerchant("");
+            setAmount("");
+            setCategory('');
+            setDate(new Date());
+            setType('debit');
+        }
+    }, [transactionToEdit]);
+
+    const handleSave = () => {
+        if (merchant && amount && category && date) {
+            onSave({
+                id: transactionToEdit ? transactionToEdit.id : `txn-${Date.now()}`,
+                merchant,
+                amount: parseFloat(amount),
+                category: category as Transaction['category'],
+                date: format(date, 'yyyy-MM-dd'),
+                type,
+                account: transactionToEdit ? transactionToEdit.account : 'Manual',
+            });
+            onComplete();
+            toast({
+                title: transactionToEdit ? "Transaction Updated" : "Transaction Added",
+                description: `The transaction for ${merchant} has been successfully ${transactionToEdit ? 'updated' : 'added'}.`
+            })
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Missing Fields",
+                description: "Please fill out all the fields.",
+            });
+        }
+    };
+
+    return (
+        <>
+            <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="merchant" className="text-right">
+                        Merchant
+                    </Label>
+                    <Input id="merchant" value={merchant} onChange={(e) => setMerchant(e.target.value)} className="col-span-3" placeholder="e.g. Zomato" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="amount" className="text-right">
+                        Amount (INR)
+                    </Label>
+                    <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="col-span-3" placeholder="e.g. 500" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="category" className="text-right">
+                        Category
+                    </Label>
+                    <Select onValueChange={(value) => setCategory(value as Transaction['category'])} value={category}>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="Food">Food</SelectItem>
+                            <SelectItem value="Transport">Transport</SelectItem>
+                            <SelectItem value="Shopping">Shopping</SelectItem>
+                            <SelectItem value="Entertainment">Entertainment</SelectItem>
+                            <SelectItem value="Utilities">Utilities</SelectItem>
+                            <SelectItem value="Health">Health</SelectItem>
+                            <SelectItem value="Other">Other</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="date" className="text-right">
+                        Date
+                    </Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant={"outline"}
+                                className={cn(
+                                    "w-full justify-start text-left font-normal col-span-3",
+                                    !date && "text-muted-foreground"
+                                )}
+                            >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {date ? format(date, "PPP") : <span>Pick a date</span>}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                            <Calendar
+                                mode="single"
+                                selected={date}
+                                onSelect={setDate}
+                                initialFocus
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="type" className="text-right">
+                        Type
+                    </Label>
+                    <Select onValueChange={(value) => setType(value as Transaction['type'])} value={type}>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="debit">Debit</SelectItem>
+                            <SelectItem value="credit">Credit</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+             <DialogFooter>
+                <Button onClick={handleSave}>{transactionToEdit ? 'Save Changes' : 'Add Transaction'}</Button>
+            </DialogFooter>
+        </>
+    );
+}
+
+
+function AddTransactionDialog({ onAddExpense }: { onAddExpense: (expense: Transaction) => void }) {
+    const [open, setOpen] = React.useState(false);
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Expense
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Add Transaction</DialogTitle>
+                    <DialogDescription>
+                        Manually add a new transaction to your list.
+                    </DialogDescription>
+                </DialogHeader>
+                <TransactionForm onSave={onAddExpense} onComplete={() => setOpen(false)} />
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function EditTransactionDialog({ onEdit, transaction }: { onEdit: (transaction: Transaction) => void; transaction: Transaction }) {
+    const [open, setOpen] = React.useState(false);
+  
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+            <Edit className="mr-2 h-4 w-4" />
+            Edit
+          </DropdownMenuItem>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Edit Transaction</DialogTitle>
+            <DialogDescription>
+              Update the details of this transaction.
+            </DialogDescription>
+          </DialogHeader>
+          <TransactionForm
+            onSave={onEdit}
+            transactionToEdit={transaction}
+            onComplete={() => setOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    );
+}
+
+export default function TransactionsPage() {
+  const [data, setData] = React.useState(initialData);
+  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    []
+  )
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({})
+  const [rowSelection, setRowSelection] = React.useState({})
+  const { toast } = useToast();
+
+  const handleAddExpense = (newExpense: Transaction) => {
+    setData([newExpense, ...data]);
+  }
+
+  const handleEditTransaction = (updatedTransaction: Transaction) => {
+    setData(data.map(t => t.id === updatedTransaction.id ? updatedTransaction : t));
+  }
+
+  const handleDeleteTransaction = (transactionId: string) => {
+    const transactionToDelete = data.find(t => t.id === transactionId);
+    setData(data.filter(t => t.id !== transactionId));
+    toast({
+        title: "Transaction Deleted",
+        description: `Transaction from ${transactionToDelete?.merchant} has been removed.`,
+    });
+  }
+
 
 const columns: ColumnDef<Transaction>[] = [
   {
@@ -140,173 +367,52 @@ const columns: ColumnDef<Transaction>[] = [
     id: "actions",
     enableHiding: false,
     cell: ({ row }) => {
-      const payment = row.original
+      const transaction = row.original
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(payment.id)}
-            >
-              Copy transaction ID
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>View details</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <AlertDialog>
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(transaction.id)}
+                >
+                Copy transaction ID
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <EditTransactionDialog onEdit={handleEditTransaction} transaction={transaction} />
+                <AlertDialogTrigger asChild>
+                    <DropdownMenuItem className="text-destructive">
+                        <Trash2 className="mr-2 h-4 w-4"/>
+                        Delete
+                    </DropdownMenuItem>
+                </AlertDialogTrigger>
+            </DropdownMenuContent>
+            </DropdownMenu>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the transaction
+                        from "{transaction.merchant}".
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => handleDeleteTransaction(transaction.id)} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
       )
     },
   },
 ]
 
-function AddExpenseDialog({ onAddExpense }: { onAddExpense: (expense: Transaction) => void }) {
-    const [open, setOpen] = React.useState(false);
-    const [merchant, setMerchant] = React.useState("");
-    const [amount, setAmount] = React.useState("");
-    const [category, setCategory] = React.useState<Transaction['category'] | ''>('');
-    const [date, setDate] = React.useState<Date | undefined>(new Date());
-    const [type, setType] = React.useState<Transaction['type']>('debit');
-
-    const handleAdd = () => {
-        if (merchant && amount && category && date) {
-            onAddExpense({
-                id: `txn-${Date.now()}`,
-                merchant,
-                amount: parseFloat(amount),
-                category: category as Transaction['category'],
-                date: format(date, 'yyyy-MM-dd'),
-                type,
-                account: 'Manual',
-            });
-            setOpen(false);
-            // Reset form
-            setMerchant("");
-            setAmount("");
-            setCategory("");
-            setDate(new Date());
-            setType('debit');
-        } else {
-            // Basic validation feedback
-            alert("Please fill all fields");
-        }
-    };
-
-    return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Expense
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>Add Expense</DialogTitle>
-                    <DialogDescription>
-                        Manually add a new expense to your transaction list.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="merchant" className="text-right">
-                            Merchant
-                        </Label>
-                        <Input id="merchant" value={merchant} onChange={(e) => setMerchant(e.target.value)} className="col-span-3" placeholder="e.g. Zomato" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="amount" className="text-right">
-                            Amount (INR)
-                        </Label>
-                        <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="col-span-3" placeholder="e.g. 500" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="category" className="text-right">
-                            Category
-                        </Label>
-                        <Select onValueChange={(value) => setCategory(value as Transaction['category'])} value={category}>
-                            <SelectTrigger className="col-span-3">
-                                <SelectValue placeholder="Select a category" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Food">Food</SelectItem>
-                                <SelectItem value="Transport">Transport</SelectItem>
-                                <SelectItem value="Shopping">Shopping</SelectItem>
-                                <SelectItem value="Entertainment">Entertainment</SelectItem>
-                                <SelectItem value="Utilities">Utilities</SelectItem>
-                                <SelectItem value="Health">Health</SelectItem>
-                                <SelectItem value="Other">Other</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="date" className="text-right">
-                            Date
-                        </Label>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <Button
-                                    variant={"outline"}
-                                    className={cn(
-                                        "w-full justify-start text-left font-normal col-span-3",
-                                        !date && "text-muted-foreground"
-                                    )}
-                                >
-                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {date ? format(date, "PPP") : <span>Pick a date</span>}
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0">
-                                <Calendar
-                                    mode="single"
-                                    selected={date}
-                                    onSelect={setDate}
-                                    initialFocus
-                                />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="type" className="text-right">
-                            Type
-                        </Label>
-                        <Select onValueChange={(value) => setType(value as Transaction['type'])} value={type}>
-                            <SelectTrigger className="col-span-3">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="debit">Debit</SelectItem>
-                                <SelectItem value="credit">Credit</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button onClick={handleAdd}>Add Transaction</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-export default function TransactionsPage() {
-  const [data, setData] = React.useState(initialData);
-  const [sorting, setSorting] = React.useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({})
-  const [rowSelection, setRowSelection] = React.useState({})
-
-  const handleAddExpense = (newExpense: Transaction) => {
-    setData([newExpense, ...data]);
-  }
 
   const table = useReactTable({
     data,
@@ -372,7 +478,7 @@ export default function TransactionsPage() {
                   })}
               </DropdownMenuContent>
             </DropdownMenu>
-            <AddExpenseDialog onAddExpense={handleAddExpense} />
+            <AddTransactionDialog onAddExpense={handleAddExpense} />
           </div>
         </div>
         <div className="rounded-md border">

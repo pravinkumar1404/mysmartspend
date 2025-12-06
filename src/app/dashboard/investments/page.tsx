@@ -1,18 +1,22 @@
 'use client';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { investments as initialInvestments } from '@/lib/data';
 import { Investment } from '@/lib/types';
-import { Briefcase, PlusCircle, ArrowUp, ArrowDown, Newspaper, Sparkles, Loader2 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { Briefcase, PlusCircle, ArrowUp, ArrowDown, Newspaper, Sparkles, Loader2, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { analyzeInvestmentNews, InvestmentNewsOutput } from '@/ai/flows/investment-news-flow';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 const formatCurrency = (value: number) => {
   return `Rs ${new Intl.NumberFormat('en-IN').format(value)}`;
 };
 
-function InvestmentTable({ title, data }: { title: string, data: Investment[] }) {
+function InvestmentTable({ title, data, onDelete }: { title: string, data: Investment[], onDelete: (id: string) => void }) {
+  const { toast } = useToast();
   const totalInvestment = data.reduce((acc, inv) => acc + inv.purchasePrice * inv.quantity, 0);
   const currentValue = data.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
   const overallGainLoss = currentValue - totalInvestment;
@@ -41,7 +45,8 @@ function InvestmentTable({ title, data }: { title: string, data: Investment[] })
               <TableHead>Current Price</TableHead>
               <TableHead>Invested</TableHead>
               <TableHead>Current Value</TableHead>
-              <TableHead className="text-right">P&L</TableHead>
+              <TableHead>P&L</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -60,8 +65,44 @@ function InvestmentTable({ title, data }: { title: string, data: Investment[] })
                   <TableCell>{formatCurrency(investment.currentPrice)}</TableCell>
                   <TableCell>{formatCurrency(investedValue)}</TableCell>
                   <TableCell>{formatCurrency(currentValue)}</TableCell>
-                  <TableCell className={`text-right font-semibold ${isProfit ? 'text-green-600' : 'text-destructive'}`}>
+                  <TableCell className={`font-semibold ${isProfit ? 'text-green-600' : 'text-destructive'}`}>
                     {formatCurrency(pnl)} ({pnlPercent.toFixed(2)}%)
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <AlertDialog>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                    <span className="sr-only">Open menu</span>
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => toast({ title: "Coming Soon!", description: "Editing will be available soon."})}>
+                                    <Edit className="mr-2 h-4 w-4"/>
+                                    Edit
+                                </DropdownMenuItem>
+                                <AlertDialogTrigger asChild>
+                                    <DropdownMenuItem className="text-destructive">
+                                        <Trash2 className="mr-2 h-4 w-4"/>
+                                        Delete
+                                    </DropdownMenuItem>
+                                </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                         <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete your investment in {investment.name}.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onDelete(investment.id)} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               );
@@ -98,7 +139,7 @@ function InvestmentNewsAI({ investments }: { investments: Investment[] }) {
                         <CardTitle className="flex items-center gap-2"><Newspaper className="w-6 h-6 text-primary" /> AI News Analysis</CardTitle>
                         <CardDescription>AI-powered news and analysis for your portfolio.</CardDescription>
                     </div>
-                    <Button onClick={handleFetchNews} disabled={isLoading} size="sm">
+                    <Button onClick={handleFetchNews} disabled={isLoading || investments.length === 0} size="sm">
                         {isLoading ? (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         ) : (
@@ -112,6 +153,10 @@ function InvestmentNewsAI({ investments }: { investments: Investment[] }) {
                 {isLoading ? (
                     <div className="flex justify-center items-center h-24">
                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    </div>
+                ) : investments.length === 0 ? (
+                     <div className="text-center text-muted-foreground py-8">
+                        Add an investment to get started with AI analysis.
                     </div>
                 ) : news.length > 0 ? (
                     <div className="space-y-4">
@@ -135,12 +180,24 @@ function InvestmentNewsAI({ investments }: { investments: Investment[] }) {
 
 
 export default function InvestmentsPage() {
-  const equityInvestments = initialInvestments.filter(inv => inv.type === 'Equity');
-  const mfInvestments = initialInvestments.filter(inv => inv.type === 'Mutual Fund');
+  const [investments, setInvestments] = useState(initialInvestments);
+  const { toast } = useToast();
 
-  const totalInvestment = initialInvestments.reduce((acc, inv) => acc + inv.purchasePrice * inv.quantity, 0);
-  const totalCurrentValue = initialInvestments.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
+  const equityInvestments = investments.filter(inv => inv.type === 'Equity');
+  const mfInvestments = investments.filter(inv => inv.type === 'Mutual Fund');
+
+  const totalInvestment = investments.reduce((acc, inv) => acc + inv.purchasePrice * inv.quantity, 0);
+  const totalCurrentValue = investments.reduce((acc, inv) => acc + inv.currentPrice * inv.quantity, 0);
   const totalPnl = totalCurrentValue - totalInvestment;
+  
+  const handleDeleteInvestment = (id: string) => {
+    const investmentToDelete = investments.find(inv => inv.id === id);
+    setInvestments(investments.filter(inv => inv.id !== id));
+    toast({
+        title: "Investment Deleted",
+        description: `Your investment in ${investmentToDelete?.name} has been removed.`,
+    });
+  }
 
   return (
     <div className="space-y-8">
@@ -154,7 +211,7 @@ export default function InvestmentsPage() {
             Track your equity and mutual fund investments.
           </p>
         </div>
-        <Button>
+        <Button onClick={() => toast({title: "Coming Soon!", description: "Adding investments will be available soon."})}>
           <PlusCircle className="mr-2 h-4 w-4" /> Add Investment
         </Button>
       </div>
@@ -192,9 +249,9 @@ export default function InvestmentsPage() {
       </div>
       
       <div className="space-y-8">
-        <InvestmentNewsAI investments={initialInvestments} />
-        <InvestmentTable title="Equity" data={equityInvestments} />
-        <InvestmentTable title="Mutual Funds" data={mfInvestments} />
+        <InvestmentNewsAI investments={investments} />
+        {equityInvestments.length > 0 && <InvestmentTable title="Equity" data={equityInvestments} onDelete={handleDeleteInvestment} />}
+        {mfInvestments.length > 0 && <InvestmentTable title="Mutual Funds" data={mfInvestments} onDelete={handleDeleteInvestment} />}
       </div>
 
     </div>
