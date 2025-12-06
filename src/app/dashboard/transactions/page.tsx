@@ -131,12 +131,9 @@ const columns: ColumnDef<Transaction>[] = [
       const amount = parseFloat(row.getValue("amount"))
       const type = row.original.type;
 
-      const formatted = new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-      }).format(amount)
+      const formatted = `Rs ${new Intl.NumberFormat("en-IN").format(amount)}`;
 
-      return <div className={`text-right font-medium ${type === 'credit' ? 'text-green-600' : ''}`}>{type === 'credit' ? '+' : '-'}{formatted.replace('₹', '₹')}</div>
+      return <div className={`text-right font-medium ${type === 'credit' ? 'text-green-600' : ''}`}>{type === 'credit' ? '+' : '-'}{formatted}</div>
     },
   },
   {

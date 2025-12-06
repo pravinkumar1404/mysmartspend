@@ -9,10 +9,7 @@ import { useState, useEffect } from 'react';
 import { analyzeInvestmentNews, InvestmentNewsOutput } from '@/ai/flows/investment-news-flow';
 
 const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-  }).format(value);
+  return `Rs ${new Intl.NumberFormat('en-IN').format(value)}`;
 };
 
 function InvestmentTable({ title, data }: { title: string, data: Investment[] }) {

@@ -73,7 +73,7 @@ async function SavingsSuggestions() {
             <div className="grid gap-0.5">
               <p className="font-medium text-sm">{s.suggestion}</p>
               <p className="text-xs text-muted-foreground">
-                Potential Savings: ₹{s.potentialSavings.toLocaleString('en-IN')}
+                Potential Savings: Rs {s.potentialSavings.toLocaleString('en-IN')}
               </p>
             </div>
           </div>
@@ -122,7 +122,7 @@ export default function DashboardPage() {
               <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">₹{totalIncome.toLocaleString('en-IN')}</div>
+              <div className="text-2xl font-bold">Rs {totalIncome.toLocaleString('en-IN')}</div>
               <p className="text-xs text-muted-foreground">+20.1% from last month</p>
             </CardContent>
           </Card>
@@ -132,7 +132,7 @@ export default function DashboardPage() {
               <IndianRupee className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">₹{totalSpending.toLocaleString('en-IN')}</div>
+              <div className="text-2xl font-bold">Rs {totalSpending.toLocaleString('en-IN')}</div>
               <p className="text-xs text-muted-foreground">+10.5% from last month</p>
             </CardContent>
           </Card>
@@ -199,7 +199,7 @@ export default function DashboardPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        {transaction.type === 'credit' ? '+' : '-'}₹
+                        {transaction.type === 'credit' ? '+' : '-'}Rs
                         {transaction.amount.toLocaleString('en-IN')}
                       </TableCell>
                     </TableRow>

@@ -33,7 +33,7 @@ async function SuggestionsList() {
                         <div className="grid gap-1">
                             <CardTitle>{s.suggestion}</CardTitle>
                             <CardDescription>
-                                Estimated Potential Savings: <span className="font-bold text-primary">{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(s.potentialSavings)}</span>
+                                Estimated Potential Savings: <span className="font-bold text-primary">Rs {new Intl.NumberFormat('en-IN').format(s.potentialSavings)}</span>
                             </CardDescription>
                         </div>
                     </CardHeader>

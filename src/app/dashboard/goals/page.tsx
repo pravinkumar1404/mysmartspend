@@ -73,7 +73,7 @@ function GoalCard({ goal }: { goal: Goal }) {
             </span>
           </div>
           <CardDescription>
-            {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(goal.savedAmount)} saved of {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(goal.targetAmount)}
+            Rs {new Intl.NumberFormat('en-IN').format(goal.savedAmount)} saved of Rs {new Intl.NumberFormat('en-IN').format(goal.targetAmount)}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -81,11 +81,11 @@ function GoalCard({ goal }: { goal: Goal }) {
           <div className="mt-4 flex justify-between text-sm text-muted-foreground">
             <span>
               {remaining > 0
-                ? `${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(remaining)} left`
+                ? `Rs ${new Intl.NumberFormat('en-IN').format(remaining)} left`
                 : 'Goal Reached!'}
             </span>
             <span>
-                {monthlyContribution > 0 && `~${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(monthlyContribution)}/month`}
+                {monthlyContribution > 0 && `~Rs ${new Intl.NumberFormat('en-IN').format(monthlyContribution)}/month`}
             </span>
           </div>
         </CardContent>
@@ -98,7 +98,7 @@ function GoalCard({ goal }: { goal: Goal }) {
             ) : (
                 <div className="space-y-2 text-sm text-muted-foreground">
                     {suggestions.map((suggestion, index) => (
-                        <p key={index}>- {suggestion.suggestion} (Est. savings: {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(suggestion.estimatedMonthlySavings)})</p>
+                        <p key={index}>- {suggestion.suggestion} (Est. savings: Rs {new Intl.NumberFormat('en-IN').format(suggestion.estimatedMonthlySavings)})</p>
                     ))}
                 </div>
             )}

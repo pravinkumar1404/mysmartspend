@@ -126,7 +126,7 @@ export default function ImportPage() {
                                     <TableCell className="capitalize">{t.type}</TableCell>
                                     <TableCell className={`text-right font-semibold ${t.type === 'credit' ? 'text-green-600' : 'text-destructive'}`}>
                                         {t.type === 'credit' ? '+' : '-'}
-                                        {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(t.amount)}
+                                        Rs {new Intl.NumberFormat('en-IN').format(t.amount)}
                                     </TableCell>
                                 </TableRow>
                             ))}

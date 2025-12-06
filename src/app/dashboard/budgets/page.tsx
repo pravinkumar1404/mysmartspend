@@ -34,7 +34,7 @@ export default function BudgetsPage() {
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg">{budget.category}</CardTitle>
                 <CardDescription>
-                  {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(budget.spent)} spent of {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(budget.limit)}
+                  Rs {new Intl.NumberFormat('en-IN').format(budget.spent)} spent of Rs {new Intl.NumberFormat('en-IN').format(budget.limit)}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -43,8 +43,8 @@ export default function BudgetsPage() {
               <CardFooter className="pt-4">
                 <p className="text-sm text-muted-foreground">
                   {remaining >= 0
-                    ? `${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(remaining)} left`
-                    : `${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Math.abs(remaining))} over`}
+                    ? `Rs ${new Intl.NumberFormat('en-IN').format(remaining)} left`
+                    : `Rs ${new Intl.NumberFormat('en-IN').format(Math.abs(remaining))} over`}
                 </p>
               </CardFooter>
             </Card>

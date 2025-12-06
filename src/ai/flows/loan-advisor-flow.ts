@@ -27,8 +27,8 @@ Analyze the user's situation and provide 2-3 suitable loan options.
 
 USER'S SITUATION:
 - Purpose of Loan: {{purpose}}
-- Desired Amount: ₹{{amount}}
-- Monthly Income: ₹{{monthlyIncome}}
+- Desired Amount: Rs{{amount}}
+- Monthly Income: Rs{{monthlyIncome}}
 - Credit Score: {{creditScore}}
 
 Based on this information, evaluate common loan types in India (like Personal Loan, Home Loan, Car Loan, Gold Loan, Loan Against Property) and suggest the most relevant ones.

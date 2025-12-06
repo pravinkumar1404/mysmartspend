@@ -36,11 +36,9 @@ import { evaluateLoans, EvaluateLoansOutput } from '@/ai/flows/evaluate-loans-fl
 import { Badge } from '@/components/ui/badge';
 
 const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
+    return `Rs ${new Intl.NumberFormat('en-IN', {
       maximumFractionDigits: 0,
-    }).format(value);
+    }).format(value)}`;
 };
 
 const loanTypeIcons = {

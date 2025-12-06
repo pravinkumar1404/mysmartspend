@@ -21,7 +21,7 @@ export function CategorySpendingChart() {
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                 </Pie>
-                <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(value))} />} />
+                <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => `Rs ${new Intl.NumberFormat('en-IN').format(Number(value))}`} />} />
             </PieChart>
         </ChartContainer>
     );

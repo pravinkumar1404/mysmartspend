@@ -64,16 +64,16 @@ Analyze the user's goal, their income, their recent spending habits, and their b
 
 USER'S GOAL:
 - Goal: {{goal.name}}
-- Target Amount: ₹{{goal.targetAmount}}
-- Already Saved: ₹{{goal.savedAmount}}
+- Target Amount: Rs{{goal.targetAmount}}
+- Already Saved: Rs{{goal.savedAmount}}
 - Target Date: {{goal.targetDate}}
 
 USER'S FINANCIALS:
-- Monthly Income: ₹{{monthlyIncome}}
+- Monthly Income: Rs{{monthlyIncome}}
 - Recent Transactions: {{{transactionHistory}}}
 - Budgets:
 {{#each budgets}}
-  - Category: {{this.category}}, Limit: ₹{{this.limit}}, Spent: ₹{{this.spent}}
+  - Category: {{this.category}}, Limit: Rs{{this.limit}}, Spent: Rs{{this.spent}}
 {{/each}}
 
 

@@ -189,10 +189,7 @@ export default function AccountsPage() {
                   <div className="flex items-center justify-end gap-4">
                      <div className="text-right">
                         <p className="text-lg font-bold">
-                        {new Intl.NumberFormat('en-IN', {
-                            style: 'currency',
-                            currency: 'INR',
-                        }).format(Math.abs(account.balance))}
+                        Rs {new Intl.NumberFormat('en-IN').format(Math.abs(account.balance))}
                         </p>
                         <p
                         className={`text-sm ${

@@ -28,7 +28,7 @@ export function MonthlySpendingChart() {
                 axisLine={false}
                 tickFormatter={(value) => value.slice(0, 3)}
             />
-            <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `₹${Number(value) / 1000}k`} />
+            <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `Rs ${Number(value) / 1000}k`} />
             <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
             <Line type="monotone" dataKey="spending" stroke="var(--color-spending)" strokeWidth={3} dot={{r: 5, fill: 'var(--color-spending)'}} activeDot={{r: 7}} />
             </LineChart>

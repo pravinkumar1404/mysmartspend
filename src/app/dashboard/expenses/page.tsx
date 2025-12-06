@@ -50,10 +50,7 @@ const initialFutureExpenses = [
 ];
 
 const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-  }).format(value);
+  return `Rs ${new Intl.NumberFormat('en-IN').format(value)}`;
 };
 
 function AddFutureExpenseDialog({ onAddExpense }: { onAddExpense: (expense: { id: string; name: string; amount: number; dueDate: string; }) => void }) {
@@ -252,7 +249,7 @@ export default function ExpensesPage() {
           </CardHeader>
           <CardContent>
              <div className="relative">
-                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-2xl font-bold text-muted-foreground">₹</span>
+                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-2xl font-bold text-muted-foreground">Rs</span>
                 <Input
                     type="number"
                     value={spendingLimit}

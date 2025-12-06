@@ -8,7 +8,7 @@ import { CategorySpendingChart } from '@/components/dashboard/category-spending-
 
 async function SpendingPredictionCard() {
     const prediction = {
-      predictedSpending: "Based on your transaction history, we forecast your spending for next month to be around ₹45,000, with 'Shopping' being the highest category.",
+      predictedSpending: "Based on your transaction history, we forecast your spending for next month to be around Rs 45,000, with 'Shopping' being the highest category.",
     };
   
     return (
