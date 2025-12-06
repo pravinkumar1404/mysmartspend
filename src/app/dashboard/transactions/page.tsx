@@ -231,7 +231,7 @@ function AddTransactionDialog({ onAddExpense }: { onAddExpense: (expense: Transa
                     <DialogDescription>
                         Manually add a new transaction to your list.
                     </DialogDescription>
-                </Header>
+                </DialogHeader>
                 <TransactionForm onSave={onAddExpense} onComplete={() => setOpen(false)} />
             </DialogContent>
         </Dialog>
