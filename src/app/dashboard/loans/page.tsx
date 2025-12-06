@@ -25,7 +25,8 @@ import { cn } from '@/lib/utils';
 import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
-import { getLoanAdvice, LoanAdvisorOutput } from '@/ai/flows/loan-advisor-flow';
+import { getLoanAdvice } from '@/ai/flows/loan-advisor-flow';
+import { type LoanAdvisorOutput } from '@/ai/schemas/loan-advisor-schema';
 import { useToast } from '@/hooks/use-toast';
 
 const formatCurrency = (value: number) => {
