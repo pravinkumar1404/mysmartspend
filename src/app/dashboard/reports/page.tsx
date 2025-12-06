@@ -75,7 +75,7 @@ export default function ReportsPage() {
                   axisLine={false}
                   tickFormatter={(value) => value.slice(0, 3)}
                 />
-                <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value / 1000}k`} />
+                <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `₹${Number(value) / 1000}k`} />
                 <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
                 <Line type="monotone" dataKey="spending" stroke="var(--color-spending)" strokeWidth={3} dot={{r: 5, fill: 'var(--color-spending)'}} activeDot={{r: 7}} />
               </LineChart>
@@ -96,7 +96,7 @@ export default function ReportsPage() {
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
-                        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+                        <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(value))} />} />
                     </PieChart>
                 </ChartContainer>
             </CardContent>

@@ -71,7 +71,7 @@ export default function AccountsPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-bold">
-                      ₹{Math.abs(account.balance).toLocaleString('en-IN')}
+                      {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Math.abs(account.balance))}
                     </p>
                     <p
                       className={`text-sm ${

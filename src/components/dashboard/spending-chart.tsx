@@ -31,10 +31,10 @@ export function SpendingChart() {
           axisLine={false}
           tickFormatter={(value) => value.slice(0, 3)}
         />
-         <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value/1000}k`} />
+         <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `₹${Number(value)/1000}k`} />
         <ChartTooltip
           cursor={false}
-          content={<ChartTooltipContent indicator="dot" />}
+          content={<ChartTooltipContent indicator="dot" formatter={(value) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(value))} />}
         />
         <Bar dataKey="spending" fill="var(--color-spending)" radius={8} />
       </BarChart>

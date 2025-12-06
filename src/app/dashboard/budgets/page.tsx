@@ -34,7 +34,7 @@ export default function BudgetsPage() {
               <CardHeader className="pb-4">
                 <CardTitle className="text-lg">{budget.category}</CardTitle>
                 <CardDescription>
-                  ₹{budget.spent.toLocaleString('en-IN')} spent of ₹{budget.limit.toLocaleString('en-IN')}
+                  {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(budget.spent)} spent of {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(budget.limit)}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -43,8 +43,8 @@ export default function BudgetsPage() {
               <CardFooter className="pt-4">
                 <p className="text-sm text-muted-foreground">
                   {remaining >= 0
-                    ? `₹${remaining.toLocaleString('en-IN')} left`
-                    : `₹${Math.abs(remaining).toLocaleString('en-IN')} over`}
+                    ? `${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(remaining)} left`
+                    : `${new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Math.abs(remaining))} over`}
                 </p>
               </CardFooter>
             </Card>
