@@ -92,6 +92,10 @@ function LoanCard({ loan, evaluation }: { loan: Loan, evaluation?: EvaluateLoans
         </div>
       </CardContent>
       <CardContent className="text-sm space-y-1">
+         <div className="flex justify-between">
+            <div className="text-muted-foreground">Monthly Payment (EMI)</div>
+            <div className="font-medium">{formatCurrency(monthlyPayment)}</div>
+        </div>
         <div className="flex justify-between">
             <div className="text-muted-foreground">Amount Remaining</div>
             <div className="font-medium">{formatCurrency(remaining)}</div>
