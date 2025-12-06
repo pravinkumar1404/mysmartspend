@@ -1,14 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from '@/components/ui/card';
 import {
   Table,
@@ -18,31 +18,29 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
 import {
-  PlusCircle,
-  IndianRupee,
-  Calendar,
-  Loader2,
-  Wand2,
-  Calendar as CalendarIcon,
   AlertTriangle,
+  Calendar,
+  Calendar as CalendarIcon,
+  IndianRupee,
   Lightbulb,
+  Loader2,
+  PlusCircle,
+  Wand2,
 } from 'lucide-react';
-import { transactions, userFinancialData } from '@/lib/data';
-import {
-  predictFutureSpending,
-  PredictFutureSpendingOutput,
-} from '@/ai/flows/predict-future-spending';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+
+import { predictFutureSpending, type PredictFutureSpendingOutput } from '@/ai/flows/predict-future-spending';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useToast } from '@/hooks/use-toast';
+import { transactions, userFinancialData } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { useToast } from '@/hooks/use-toast';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 
 const initialFutureExpenses = [
   { id: 'fe1', name: 'Rent', amount: 25000, dueDate: '2024-08-01' },
@@ -253,12 +251,15 @@ export default function ExpensesPage() {
              <CardDescription>Set your budget for the current month.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Input
-                type="number"
-                value={spendingLimit}
-                onChange={(e) => setSpendingLimit(Number(e.target.value))}
-                className="text-2xl font-bold p-0 border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-            />
+             <div className="relative">
+                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-2xl font-bold text-muted-foreground">₹</span>
+                <Input
+                    type="number"
+                    value={spendingLimit}
+                    onChange={(e) => setSpendingLimit(Number(e.target.value))}
+                    className="text-2xl font-bold p-0 pl-8 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 h-auto"
+                />
+            </div>
           </CardContent>
         </Card>
         <Card className={cn(isOverLimit ? 'bg-destructive/10 border-destructive' : 'bg-primary/10 border-primary')}>
@@ -342,7 +343,7 @@ export default function ExpensesPage() {
                 </ChartContainer>
               </div>
               {prediction.suggestions && prediction.suggestions.length > 0 && (
-                <div>
+                <div className="rounded-lg border bg-accent/50 p-4">
                    <h4 className="text-sm font-semibold flex items-center gap-2 mb-2"><Lightbulb className="w-4 h-4 text-yellow-400" /> AI Suggestions to Reduce Spending:</h4>
                    <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
                     {prediction.suggestions.map((s, i) => <li key={i}>{s.suggestion}</li>)}
