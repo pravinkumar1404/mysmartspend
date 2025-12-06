@@ -28,6 +28,7 @@ import {
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/transactions", label: "Transactions", icon: Landmark },
+  { href: "/dashboard/income", label: "Income", icon: CircleDollarSign },
   { href: "/dashboard/expenses", label: "Expenses", icon: IndianRupee },
   { href: "/dashboard/accounts", label: "Accounts", icon: CreditCard },
   { href: "/dashboard/loans", label: "Loans", icon: HandCoins },

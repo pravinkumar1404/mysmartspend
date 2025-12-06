@@ -1,5 +1,5 @@
 
-import { Transaction, Budget, Goal, Investment, Loan } from '@/lib/types';
+import { Transaction, Budget, Goal, Investment, Loan, Income } from '@/lib/types';
 
 export const transactions: Transaction[] = [
   { id: 'txn1', date: '2024-07-28', merchant: 'Zomato', amount: 450, category: 'Food', type: 'debit', account: 'HDFC Bank' },
@@ -14,6 +14,13 @@ export const transactions: Transaction[] = [
   { id: 'txn10', date: '2024-07-23', merchant: 'Amazon', amount: 1200, category: 'Shopping', type: 'debit', account: 'SBI Credit Card' },
   { id: 'txn11', date: '2024-07-22', merchant: 'Starbucks', amount: 600, category: 'Food', type: 'debit', account: 'HDFC Bank' },
   { id: 'txn12', date: '2024-07-21', merchant: 'Interest', amount: 120, category: 'Other', type: 'credit', account: 'HDFC Bank' },
+];
+
+export const incomes: Income[] = [
+    { id: 'inc1', source: 'Monthly Salary', amount: 85000, type: 'Salary', frequency: 'Monthly', nextPayday: '2024-08-31' },
+    { id: 'inc2', source: 'Rental Income - Flat', amount: 25000, type: 'Rental', frequency: 'Monthly', nextPayday: '2024-08-05' },
+    { id: 'inc3', source: 'Freelance Project', amount: 40000, type: 'Freelance', frequency: 'One-Time', nextPayday: '2024-08-15' },
+    { id: 'inc4', source: 'FD Interest', amount: 12000, type: 'Investment', frequency: 'Yearly', nextPayday: '2024-09-30' },
 ];
 
 export const budgets: Budget[] = [

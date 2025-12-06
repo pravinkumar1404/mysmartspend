@@ -43,3 +43,12 @@ export type Loan = {
   loanTermYears: number;
   startDate: string;
 };
+
+export type Income = {
+    id: string;
+    source: string;
+    amount: number;
+    type: 'Salary' | 'Rental' | 'Investment' | 'Freelance' | 'Gift' | 'Other';
+    frequency: 'Monthly' | 'One-Time' | 'Yearly';
+    nextPayday: string;
+};

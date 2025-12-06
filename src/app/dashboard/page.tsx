@@ -31,7 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { transactions, userFinancialData, loans, investments } from '@/lib/data';
+import { transactions, userFinancialData, loans, investments, incomes } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SpendingChart } from '@/components/dashboard/spending-chart';
 import { initialAccounts } from '@/app/dashboard/accounts/page';
@@ -117,7 +117,11 @@ export default function DashboardPage() {
   const totalSpending = userFinancialData.transactionHistory
     .filter((t) => (t.amount > 0 && t.type === 'debit'))
     .reduce((sum, t) => sum + t.amount, 0);
-  const totalIncome = userFinancialData.income;
+  
+  const totalIncome = incomes
+    .filter(i => i.frequency === 'Monthly')
+    .reduce((sum, i) => sum + i.amount, 0);
+
   const totalSavingsThisMonth = totalIncome - totalSpending;
   const lastMonthSavings = 28500; // Placeholder for last month's savings
 
