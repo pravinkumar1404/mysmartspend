@@ -37,7 +37,7 @@ import { SpendingChart } from '@/components/dashboard/spending-chart';
 import { initialAccounts } from '@/app/dashboard/accounts/page';
 
 
-async function SpendingPrediction() {
+function SpendingPrediction() {
   const prediction = {
     predictedSpending: "Based on your recent history, we predict a similar spending pattern for the next 30 days, with potential increases in 'Shopping' and 'Food' categories.",
   };
@@ -55,7 +55,7 @@ async function SpendingPrediction() {
   );
 }
 
-async function SavingsSuggestions() {
+function SavingsSuggestions() {
   const suggestions = {
     savingsSuggestions: [
       { suggestion: 'Review your subscription services for potential cuts.', potentialSavings: 1200 },
@@ -89,7 +89,7 @@ async function SavingsSuggestions() {
   );
 }
 
-async function FraudAlert() {
+function FraudAlert() {
   const potentialFraud = {
     isFraudulent: true,
     alertMessage: 'Unusual high-value transaction from an unrecognized merchant. Please review immediately.'
