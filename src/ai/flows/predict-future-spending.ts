@@ -49,17 +49,19 @@ const prompt = ai.definePrompt({
   name: 'predictFutureSpendingPrompt',
   input: {schema: PredictFutureSpendingInputSchema},
   output: {schema: PredictFutureSpendingOutputSchema},
-  prompt: `You are a personal finance advisor. Analyze the user's historical transaction data and predict their discretionary spending for the next 30 days, broken down by category.
+  prompt: `You are a personal finance advisor. Your task is to analyze the user's spending and provide a forecast and actionable advice.
 
-Consider the user's spending patterns and predict a likely amount for major categories like 'Food', 'Shopping', 'Transport', and 'Entertainment'.
+Analyze the user's historical transaction data to predict their discretionary spending for the next 30 days. Break this down by major categories like 'Food', 'Shopping', 'Transport', and 'Entertainment'.
 
 Transaction History: {{{transactionHistory}}}
 User's Monthly Spending Limit: {{spendingLimit}}
 User's Current Total Projected Spending: {{totalProjectedSpending}}
 
-First, output a JSON object with a 'predictedSpending' array, where each item has a 'category' and a predicted 'amount'.
+1.  **Output the Forecast:** First, you MUST create a 'predictedSpending' array in the JSON output. Each item in the array should be an object with a 'category' and a predicted 'amount'.
 
-Then, if the 'totalProjectedSpending' is greater than the 'spendingLimit', analyze the predicted spending and provide 2-3 brief, actionable 'suggestions' on how to cut down costs in the highest spending categories to meet the budget. Add these to a 'suggestions' array in the output. If the spending is within the limit, do not include the 'suggestions' field.`,
+2.  **Check the Limit:** Compare the 'totalProjectedSpending' with the 'spendingLimit'.
+
+3.  **Generate Actionable Suggestions:** If, and only if, 'totalProjectedSpending' is greater than 'spendingLimit', you MUST generate a 'suggestions' array in the JSON output. This array must contain 2-3 specific, actionable suggestions for how the user can cut costs in their highest spending categories. For example, instead of saying "spend less on food," suggest "try reducing dining out to once a week" or "look for deals on your frequent online shopping sites."`,
 });
 
 const predictFutureSpendingFlow = ai.defineFlow(

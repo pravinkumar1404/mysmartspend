@@ -265,6 +265,7 @@ export default function ExpensesPage() {
         <Card className={cn(isOverLimit ? 'bg-destructive/10 border-destructive' : 'bg-primary/10 border-primary')}>
           <CardHeader>
             <CardTitle>Total Projected</CardTitle>
+            <CardDescription>Current + Upcoming spending</CardDescription>
           </CardHeader>
           <CardContent>
             <p className={cn("text-2xl font-bold", isOverLimit ? 'text-destructive' : 'text-primary')}>
