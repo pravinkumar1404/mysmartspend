@@ -161,6 +161,8 @@ export default function ExpensesPage() {
     setFutureExpenses((prev) => [...prev, newExpense].sort((a,b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));
   }
 
+  const pastMonthExpenses = 42500; // Mock data for past month
+
   const currentMonthExpenses = transactions
     .filter((t) => t.type === 'debit')
     .reduce((sum, t) => sum + t.amount, 0);
@@ -221,7 +223,17 @@ export default function ExpensesPage() {
       )}
 
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+         <Card>
+          <CardHeader>
+            <CardTitle>Past Month Expense</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">
+              {formatCurrency(pastMonthExpenses)}
+            </p>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Spent This Month</CardTitle>
@@ -234,15 +246,18 @@ export default function ExpensesPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Upcoming This Month</CardTitle>
+            <CardTitle>Projected Next Month</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
-              {formatCurrency(upcomingMonthExpenses)}
+              ~{formatCurrency(45000)}
             </p>
           </CardContent>
         </Card>
-         <Card>
+      </div>
+      
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
           <CardHeader>
             <CardTitle>Monthly Spending Limit</CardTitle>
              <CardDescription>Set your budget for the current month.</CardDescription>
@@ -261,8 +276,8 @@ export default function ExpensesPage() {
         </Card>
         <Card className={cn(isOverLimit ? 'bg-destructive/10 border-destructive' : 'bg-primary/10 border-primary')}>
           <CardHeader>
-            <CardTitle>Total Projected</CardTitle>
-            <CardDescription>Current + Upcoming spending</CardDescription>
+            <CardTitle>Total Projected (Current Month)</CardTitle>
+            <CardDescription>Current spending + upcoming bills</CardDescription>
           </CardHeader>
           <CardContent>
             <p className={cn("text-2xl font-bold", isOverLimit ? 'text-destructive' : 'text-primary')}>
@@ -311,9 +326,9 @@ export default function ExpensesPage() {
       
       <Card>
         <CardHeader>
-          <CardTitle>AI Spending Forecast</CardTitle>
+          <CardTitle>AI Spending Forecast (Next 30 Days)</CardTitle>
           <CardDescription>
-            An AI-powered prediction of your discretionary spending for the next 30 days.
+            An AI-powered prediction of your discretionary spending.
           </CardDescription>
         </CardHeader>
         <CardContent>
