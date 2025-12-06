@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { loans as initialLoans } from '@/lib/data';
 import { Loan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon } from 'lucide-react';
+import { PlusCircle, HandCoins, Sparkles, CheckCircle, XCircle, Loader2, Calendar as CalendarIcon, Wallet, Landmark } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { getLoanAdvice } from '@/ai/flows/loan-advisor-flow';
@@ -352,6 +352,10 @@ export default function LoansPage() {
     setLoans((prev) => [newLoan, ...prev].sort((a,b) => new Date(a.nextDueDate).getTime() - new Date(b.nextDueDate).getTime()));
   }
 
+  const totalLoanAmount = loans.reduce((acc, loan) => acc + loan.totalAmount, 0);
+  const totalAmountPaid = loans.reduce((acc, loan) => acc + loan.amountPaid, 0);
+  const totalRemaining = totalLoanAmount - totalAmountPaid;
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -366,8 +370,41 @@ export default function LoansPage() {
         </div>
         <AddLoanDialog onAddLoan={handleAddLoan} />
       </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Loan Amount</CardTitle>
+                <Landmark className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{formatCurrency(totalLoanAmount)}</div>
+                <p className="text-xs text-muted-foreground">Across {loans.length} loans</p>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Paid</CardTitle>
+                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{formatCurrency(totalAmountPaid)}</div>
+                <p className="text-xs text-muted-foreground">You've paid off {((totalAmountPaid/totalLoanAmount) * 100).toFixed(1)}%</p>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Remaining</CardTitle>
+                <Wallet className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{formatCurrency(totalRemaining)}</div>
+                <p className="text-xs text-muted-foreground">Remaining principal balance</p>
+            </CardContent>
+        </Card>
+      </div>
       
-        <AiLoanAdvisor />
+      <AiLoanAdvisor />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {loans.map((loan) => (
