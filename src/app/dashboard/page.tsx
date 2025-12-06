@@ -28,29 +28,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { transactions } from '@/lib/data';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { predictFutureSpending } from '@/ai/flows/predict-future-spending';
 import { getPersonalizedSavingsSuggestions } from '@/ai/flows/personalized-savings-suggestions';
 import { detectFraudAndAlert } from '@/ai/flows/fraud-detection-and-alerting';
 import { userFinancialData } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const chartData = [
-  { month: 'Jan', spending: 18600 },
-  { month: 'Feb', spending: 30500 },
-  { month: 'Mar', spending: 23700 },
-  { month: 'Apr', spending: 27800 },
-  { month: 'May', spending: 18900 },
-  { month: 'Jun', spending: 23900 },
-];
-
-const chartConfig = {
-  spending: {
-    label: 'Spending',
-    color: 'hsl(var(--primary))',
-  },
-};
+import { SpendingChart } from '@/components/dashboard/spending-chart';
 
 async function SpendingPrediction() {
   const prediction = await predictFutureSpending({
@@ -190,24 +173,7 @@ export default function DashboardPage() {
               <CardTitle>Spending Overview</CardTitle>
             </CardHeader>
             <CardContent className="pl-2">
-              <ChartContainer config={chartConfig} className="h-[300px] w-full">
-                <BarChart accessibilityLayer data={chartData}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis
-                    dataKey="month"
-                    tickLine={false}
-                    tickMargin={10}
-                    axisLine={false}
-                    tickFormatter={(value) => value.slice(0, 3)}
-                  />
-                   <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value/1000}k`} />
-                  <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent indicator="dot" />}
-                  />
-                  <Bar dataKey="spending" fill="var(--color-spending)" radius={8} />
-                </BarChart>
-              </ChartContainer>
+              <SpendingChart />
             </CardContent>
           </Card>
           <Card>
