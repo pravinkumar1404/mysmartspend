@@ -17,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   PlusCircle,
@@ -236,7 +235,8 @@ export default function ExpensesPage() {
         </Card>
          <Card>
           <CardHeader>
-            <CardTitle>Spending Limit</CardTitle>
+            <CardTitle>Monthly Spending Limit</CardTitle>
+             <CardDescription>Set your budget for the current month.</CardDescription>
           </CardHeader>
           <CardContent>
             <Input
