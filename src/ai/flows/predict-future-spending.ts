@@ -6,7 +6,7 @@
  *
  * - predictFutureSpending - A function that predicts future spending.
  * - PredictFutureSpendingInput - The input type for the predictFutureSpending function.
- * - PredictFutureSpendingOutput - The return type for the predictFutureSpending function.
+ * - PredictFutureSpendingOutput - The return type for the predictFuturespending function.
  */
 
 import {ai} from '@/ai/genkit';
